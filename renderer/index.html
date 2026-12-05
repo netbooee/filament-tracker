@@ -324,6 +324,9 @@
   .proj-badge.ok{background:rgba(21,192,163,.9);color:#fff;}
   .proj-badge.warn{background:rgba(242,108,90,.9);color:#fff;}
   .proj-badge svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;}
+  .proj-prints-badge{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(10,12,20,.72);color:#fff;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.005em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+  .proj-prints-badge svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;}
+  .proj-prints-badge .pc-num{font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums;}
   .proj-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1;}
   .proj-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-0.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .proj-filaments{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
@@ -394,6 +397,14 @@
   @keyframes pm-spin{to{transform:rotate(360deg)}}
   .pm-status-body{flex:1;min-width:0;}
   .pm-status-body code{background:transparent;color:inherit;border:none;padding:0;font-size:11.5px;}
+  .pm-printed-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:11px;margin-bottom:14px;}
+  .pm-printed-row .pm-printed-copy{min-width:0;flex:1;}
+  .pm-printed-row .f-label{margin-bottom:3px;}
+  .pm-printed-hint{font-size:11.5px;color:var(--text3);line-height:1.45;}
+  .pm-printed-row .cnt-group{gap:9px;}
+  .pm-printed-row .cnt-btn{width:30px;height:30px;font-size:15px;border-radius:8px;}
+  .pm-printed-row .cnt-val{font-size:20px;min-width:28px;color:var(--ink);}
+  .pm-printed-row .cnt-val.zero{color:var(--text4);}
   .pm-url-row{display:flex;gap:7px;margin-top:8px;}
   .pm-url-row input{flex:1;padding:7px 11px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;}
   .pm-url-row input:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-light);}
@@ -1522,6 +1533,19 @@
       </div>
       <input type="file" id="pm-file-input" accept=".3mf,.stl,.gcode,.obj,model/3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml" hidden onchange="pmPickFile(event)">
       <div class="pm-status" id="pm-status"><div class="pm-spin"></div><div class="pm-status-body" id="pm-status-text">Saving…</div></div>
+
+      <!-- Prints in stock -->
+      <div class="pm-printed-row">
+        <div class="pm-printed-copy">
+          <label class="f-label">Prints in stock</label>
+          <div class="pm-printed-hint">How many finished copies of this project do you have on hand?</div>
+        </div>
+        <div class="cnt-group">
+          <button class="cnt-btn" type="button" onclick="pmAdjustPrinted(-1)" aria-label="Decrease">−</button>
+          <span class="cnt-val zero" id="pm-printed-count">0</span>
+          <button class="cnt-btn" type="button" onclick="pmAdjustPrinted(1)" aria-label="Increase">+</button>
+        </div>
+      </div>
 
       <!-- Tagged filaments -->
       <div class="pm-section-title">
@@ -3660,8 +3684,12 @@ function renderProjects() {
     const thumb = p.thumbUrl
       ? `<img src="${p.thumbUrl}" alt="" loading="lazy">`
       : `<div class="proj-thumb-fallback"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg>${p.fileName ? escapeHtml(p.fileName).slice(0, 24) : 'No thumbnail'}</div>`;
+    const printed = Math.max(0, (p.printedCount || 0) | 0);
+    const printsBadge = printed > 0
+      ? `<div class="proj-prints-badge" title="${printed} printed copy${printed !== 1 ? 'ies' : ''} in stock"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg><span class="pc-num">×${printed}</span></div>`
+      : '';
     return `<div class="proj-card" onclick="openProject('${p.id}')">
-      <div class="proj-thumb">${thumb}${badge}</div>
+      <div class="proj-thumb">${thumb}${printsBadge}${badge}</div>
       <div class="proj-body">
         <div class="proj-name">${escapeHtml(p.name || 'Untitled project')}</div>
         <div class="proj-filaments">${dots}${more || (keys.length === 0 ? '<span class="proj-dot-more">no filaments tagged</span>' : '')}</div>
@@ -3696,6 +3724,7 @@ function openProject(id) {
         fileSize: src.fileSize || 0,
         filamentKeys: [...(src.filamentKeys || [])],
         tags: [...(src.tags || [])],
+        printedCount: Number.isFinite(src.printedCount) ? src.printedCount : 0,
         createdAt: src.createdAt,
         updatedAt: src.updatedAt,
         _newThumbFile: null,
@@ -3706,7 +3735,8 @@ function openProject(id) {
     : {
         id: newProjectId(),
         name: '', notes: '', thumbUrl: null, fileUrl: null, fileName: '', fileSize: 0,
-        filamentKeys: [], tags: [], _newThumbFile: null, _newModelFile: null,
+        filamentKeys: [], tags: [], printedCount: 0,
+        _newThumbFile: null, _newModelFile: null,
         _clearThumb: false, _clearFile: false,
       };
   document.getElementById('pm-title').textContent = id ? 'Edit project' : 'New project';
@@ -3720,6 +3750,7 @@ function openProject(id) {
   document.getElementById('pm-del-btn').style.display  = id ? 'inline-flex' : 'none';
   document.getElementById('pm-dl-btn').style.display   = (id && projDraft.fileUrl) ? 'inline-flex' : 'none';
   pmSetStatus(null);
+  pmRenderPrinted();
   pmRenderThumb();
   pmRenderFile();
   pmRenderFilamentList();
@@ -3790,6 +3821,20 @@ document.addEventListener('paste', e => {
 });
 
 // ── Modal: render helpers ─────────────────────────────────────────────────────
+function pmRenderPrinted() {
+  const el = document.getElementById('pm-printed-count');
+  if (!el) return;
+  const n = Math.max(0, (projDraft?.printedCount || 0) | 0);
+  el.textContent = n;
+  el.classList.toggle('zero', n === 0);
+}
+
+function pmAdjustPrinted(d) {
+  if (!projDraft) return;
+  projDraft.printedCount = Math.max(0, ((projDraft.printedCount || 0) | 0) + d);
+  pmRenderPrinted();
+}
+
 function pmRenderThumb() {
   const t = document.getElementById('pm-thumb');
   const hint = document.getElementById('pm-thumb-hint');
@@ -4108,6 +4153,7 @@ async function saveProject() {
       fileSize: projDraft.fileSize,
       filamentKeys: projDraft.filamentKeys,
       tags: projDraft.tags || [],
+      printedCount: Math.max(0, (projDraft.printedCount || 0) | 0),
       createdAt: projDraft.createdAt || now,
       updatedAt: now,
     };
