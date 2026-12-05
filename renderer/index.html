@@ -1773,19 +1773,20 @@ const supabaseAPI = {
       vlogAdd(ie ? `INSERT ERROR: ${ie.message}` : 'INSERT empty row OK');
       return null;
     }
-    // Pick the row with the most catalog entries (handles duplicate rows)
-    const best = data.reduce((b, r) => {
-      const bc = Object.keys(b?.catalog || {}).length;
-      const rc = Object.keys(r.data?.catalog || {}).length;
-      return rc > bc ? r.data : b;
-    }, data[0].data);
-    vlogAdd(`LOAD OK catalog=${Object.keys(best?.catalog||{}).length} inv=${Object.keys(best?.inventory||{}).length}`);
+    // Pick the row with the most data. Weigh catalog + inventory + projects so
+    // a duplicate row doesn't drop projects just because another row has more
+    // catalog entries.
+    const score = x => Object.keys(x?.catalog||{}).length
+                      + Object.keys(x?.inventory||{}).length
+                      + Object.keys(x?.projects||{}).length;
+    const best = data.reduce((b, r) => score(r.data) > score(b) ? r.data : b, data[0].data);
+    vlogAdd(`LOAD OK catalog=${Object.keys(best?.catalog||{}).length} inv=${Object.keys(best?.inventory||{}).length} projects=${Object.keys(best?.projects||{}).length}`);
     return best;
   },
   saveData: async (d) => {
     if (!currentUser) return { success: false, error: 'not signed in' };
-    const cat = Object.keys(d.catalog||{}).length, inv = Object.keys(d.inventory||{}).length;
-    vlogAdd(`SAVE start catalog=${cat} inv=${inv}`);
+    const cat = Object.keys(d.catalog||{}).length, inv = Object.keys(d.inventory||{}).length, proj = Object.keys(d.projects||{}).length;
+    vlogAdd(`SAVE start catalog=${cat} inv=${inv} projects=${proj}`);
     const { data: updated, error: updateErr } = await sb.from('vault')
       .update({ data: d })
       .eq('user_id', currentUser.id)
@@ -2000,21 +2001,56 @@ async function onSignedIn(user) {
   // 2. Pull from Supabase — if it has more data, apply it
   pullFromCloud().then(cloud => {
     const cloudCount = Object.keys(cloud?.catalog || {}).length;
-    vlogAdd(`CLOUD load: catalog=${cloudCount}`);
+    const cloudProjCount = Object.keys(cloud?.projects || {}).length;
+    const localProjCount = Object.keys(projects || {}).length;
+    vlogAdd(`CLOUD load: catalog=${cloudCount} projects=${cloudProjCount}`);
     if (cloudCount > localCount) {
-      vlogAdd('CLOUD has more data — applying');
+      vlogAdd('CLOUD catalog larger — applying cloud, then merging local projects');
+      const localProjSnapshot = { ...(projects || {}) };
       applyData(cloud);
+      // Preserve any local projects that weren't in the cloud yet (first-sync edge case)
+      mergeProjects(localProjSnapshot);
+      renderProjects();
       saveUserLocal({ catalog, inventory, upcIndex, unmatched, projects });
     } else if (localCount > 0 && cloudCount === 0) {
       vlogAdd('Pushing local data to cloud');
       syncToCloud({ catalog, inventory, upcIndex, unmatched, projects });
     } else if (cloudCount === 0 && localCount === 0) {
       document.getElementById('inv-sub').textContent = 'No data yet — import your catalog to get started';
+    } else {
+      // Catalog sizes are equal (or local has more) — but projects may still differ,
+      // because adding a project doesn't change the catalog count. Merge projects
+      // both ways so devices converge on the latest per-id updatedAt.
+      const delta = mergeProjects(cloud?.projects);
+      if (delta > 0) {
+        vlogAdd(`PROJ merged ${delta} from cloud`);
+        renderProjects();
+        saveUserLocal({ catalog, inventory, upcIndex, unmatched, projects });
+        // Also push back so cloud has the union (handles the other device's local-only projects)
+        syncToCloud({ catalog, inventory, upcIndex, unmatched, projects });
+      }
     }
   }).catch(e => {
     vlogAdd(`CLOUD pull failed: ${e.message}`);
     if (localCount === 0) document.getElementById('inv-sub').textContent = 'Cloud unavailable — import to get started';
   });
+}
+
+// Merge an incoming projects object into the in-memory `projects`,
+// preferring whichever side has the newer updatedAt per project id.
+// Returns the number of entries added or overwritten.
+function mergeProjects(incoming) {
+  if (!incoming || typeof incoming !== 'object') return 0;
+  let delta = 0;
+  for (const [id, remote] of Object.entries(incoming)) {
+    if (!remote || typeof remote !== 'object') continue;
+    const local = projects[id];
+    if (!local) { projects[id] = remote; delta++; continue; }
+    const lu = local.updatedAt || local.createdAt || '';
+    const ru = remote.updatedAt || remote.createdAt || '';
+    if (ru > lu) { projects[id] = remote; delta++; }
+  }
+  return delta;
 }
 
 function onSignedOut() {
