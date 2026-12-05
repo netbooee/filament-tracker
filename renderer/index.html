@@ -3731,6 +3731,7 @@ function openProject(id) {
 function closeProject() {
   pmStopElapsed();
   pmSetStatus(null);
+  pmPickerClose();
   document.getElementById('ov-project').classList.remove('open');
   projEditId = null; projDraft = null;
 }
@@ -3902,8 +3903,27 @@ function pmClearFile() {
 }
 
 // ── Modal: filament picker ────────────────────────────────────────────────────
-// Position the picker list in viewport coordinates (position:fixed) so it
-// escapes the modal body's overflow:auto clip and is always visible.
+// The modal has a CSS transform, which makes it a new containing block for
+// position:fixed descendants — so a fixed picker list anchored to the input's
+// viewport rect would end up measured against the modal, not the viewport.
+// Fix: portal the list to <body> while it's open.
+function pmPortalPicker() {
+  const list = document.getElementById('pm-picker-list');
+  if (!list) return;
+  if (list.parentElement !== document.body) {
+    list.__originalParent = list.parentElement;
+    document.body.appendChild(list);
+  }
+}
+function pmRestorePicker() {
+  const list = document.getElementById('pm-picker-list');
+  if (!list) return;
+  if (list.__originalParent && list.parentElement === document.body) {
+    list.__originalParent.appendChild(list);
+    delete list.__originalParent;
+  }
+}
+// Position the picker list in viewport coordinates
 function pmPositionPicker() {
   const input = document.getElementById('pm-picker-input');
   const list  = document.getElementById('pm-picker-list');
@@ -3958,12 +3978,14 @@ function pmPickerFilter() {
       </div>`;
     }).join('');
   }
+  pmPortalPicker();
   list.classList.add('open');
   pmPositionPicker();
 }
 function pmPickerClose() {
   const list = document.getElementById('pm-picker-list');
   if (list) list.classList.remove('open');
+  pmRestorePicker();
   projPickerIdx = -1;
 }
 function pmPickerPick(k) {
@@ -3984,10 +4006,15 @@ function pmPickerKeys(e) {
     pmPickerClose();
   }
 }
-// Close picker when focus leaves the input (small delay so click can land)
+// Close picker when a click lands outside both the picker wrap AND the
+// (possibly portaled) list element.
 document.addEventListener('click', e => {
   const picker = document.querySelector('.pm-picker');
-  if (picker && !picker.contains(e.target)) pmPickerClose();
+  const list   = document.getElementById('pm-picker-list');
+  if (!picker) return;
+  if (picker.contains(e.target)) return;
+  if (list && list.contains(e.target)) return;
+  pmPickerClose();
 });
 
 // ── Modal: status line ────────────────────────────────────────────────────────
