@@ -313,7 +313,43 @@
   .upc-add-input:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-light);}
 
   /* PROJECTS */
+  .proj-view-toggle{display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;gap:0;flex-shrink:0;box-shadow:var(--shadow-sm);}
+  .proj-view-toggle button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border:none;border-radius:999px;background:transparent;color:var(--text3);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .13s;}
+  .proj-view-toggle button:hover{color:var(--text);}
+  .proj-view-toggle button.active{background:var(--teal-light);color:var(--teal);font-weight:600;}
+  .proj-view-toggle button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;}
   .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+  .proj-grid.view-list{grid-template-columns:1fr;gap:8px;}
+
+  /* LIST ROW */
+  .proj-row{display:grid;grid-template-columns:96px 1fr auto;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px 10px 10px;box-shadow:var(--shadow-sm);cursor:pointer;transition:border-color .12s,box-shadow .12s;align-items:center;min-width:0;}
+  .proj-row:hover{border-color:var(--border2);box-shadow:var(--shadow-md);}
+  .proj-row-thumb{width:96px;aspect-ratio:4/3;background:linear-gradient(135deg,var(--surface2),var(--surface3));border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .proj-row-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .proj-row-thumb .proj-thumb-fallback{color:var(--text4);}
+  .proj-row-thumb .proj-thumb-fallback svg{width:22px;height:22px;}
+  .proj-row-thumb .proj-thumb-fallback > :not(svg){display:none;}
+  .proj-row-body{min-width:0;display:flex;flex-direction:column;gap:5px;}
+  .proj-row-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:var(--ink);letter-spacing:-0.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .proj-row-sub{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text3);flex-wrap:wrap;min-width:0;}
+  .proj-row-sub .proj-filaments{gap:5px;}
+  .proj-row-sub .proj-dot{width:20px;height:20px;}
+  .proj-row-sub .proj-dot .pd-num{font-size:10px;}
+  .proj-row-file{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .proj-row-file svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0;}
+  .proj-row-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .proj-row-prints{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--text2);font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;border:1px solid var(--border);}
+  .proj-row-prints svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;}
+  .proj-row-prints .pc-num{font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums;}
+  .proj-row-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;}
+  .proj-row-badge.ok{background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-border);}
+  .proj-row-badge.warn{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);}
+  .proj-row-badge svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.4;}
+  @media (max-width:560px){
+    .proj-row{grid-template-columns:72px 1fr;grid-template-rows:auto auto;gap:10px;padding:10px;}
+    .proj-row-thumb{width:72px;}
+    .proj-row-right{grid-column:1 / -1;flex-wrap:wrap;}
+  }
   .proj-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);}
   .proj-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border2);}
   .proj-thumb{aspect-ratio:4/3;width:100%;background:linear-gradient(135deg,var(--surface2),var(--surface3));display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
@@ -633,13 +669,18 @@
   <div class="body">
     <nav class="sidebar">
       <div class="nav-section">Views</div>
-      <button class="nav-btn active" data-view="inventory" onclick="showView('inventory',this)">
-        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        Inventory
+      <button class="nav-btn active" data-view="projects" onclick="showView('projects',this)">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg>
+        Projects
+        <span class="nav-badge" id="proj-badge" style="display:none">0</span>
       </button>
       <button class="nav-btn" data-view="catalog" onclick="showView('catalog',this)">
         <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
         Catalog
+      </button>
+      <button class="nav-btn" data-view="inventory" onclick="showView('inventory',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Inventory
       </button>
       <button class="nav-btn" data-view="lowstock" onclick="showView('lowstock',this)">
         <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -649,11 +690,6 @@
       <button class="nav-btn" data-view="colorgrid" onclick="showView('colorgrid',this)">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         Color Grid
-      </button>
-      <button class="nav-btn" data-view="projects" onclick="showView('projects',this)">
-        <svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg>
-        Projects
-        <span class="nav-badge" id="proj-badge" style="display:none">0</span>
       </button>
       <button class="nav-btn" data-view="orphans" onclick="showView('orphans',this)">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -691,7 +727,7 @@
     <main class="main">
 
       <!-- ════════ INVENTORY ════════ -->
-      <div class="view active" id="view-inventory">
+      <div class="view" id="view-inventory">
         <div class="page-head">
           <div><div class="page-title">Inventory</div><div class="page-sub" id="inv-sub">—</div></div>
           <button class="btn btn-p" onclick="openAddSpool()">
@@ -805,7 +841,7 @@
       </div>
 
       <!-- ════════ PROJECTS ════════ -->
-      <div class="view" id="view-projects">
+      <div class="view active" id="view-projects">
         <div class="page-head">
           <div><div class="page-title">Projects</div><div class="page-sub" id="proj-sub">—</div></div>
           <div style="display:flex;gap:8px;">
@@ -819,6 +855,16 @@
           <div class="search-wrap">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             <input class="search-in" id="pq" type="text" placeholder="Search projects by name, tag, filament…" oninput="renderProjects()">
+          </div>
+          <div class="proj-view-toggle" role="tablist" aria-label="View mode">
+            <button type="button" id="pv-grid" onclick="setProjectView('grid')" aria-label="Grid view">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Grid
+            </button>
+            <button type="button" id="pv-list" onclick="setProjectView('list')" aria-label="List view">
+              <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              List
+            </button>
           </div>
         </div>
         <div id="proj-grid" class="proj-grid"></div>
@@ -1593,6 +1639,10 @@
       <button class="btn btn-g btn-sm" id="pm-dl-btn" onclick="downloadProjectFile()" style="display:none">
         <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download .3mf
+      </button>
+      <button class="btn btn-t btn-sm" id="pm-bambu-btn" onclick="openInBambuStudio()" style="display:none" title="Opens in Bambu Studio if installed on this device">
+        <svg viewBox="0 0 24 24"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5"/><line x1="12" y1="12" x2="12" y2="3"/><line x1="12" y1="12" x2="20" y2="7.5"/><line x1="12" y1="12" x2="4" y2="7.5"/></svg>
+        Open in Bambu Studio
       </button>
       <button class="btn btn-p btn-sm" id="pm-save-btn" onclick="saveProject()">Save</button>
     </div>
@@ -3632,6 +3682,13 @@ function deleteCatalogEntry() {
 let projEditId = null;              // id of project open in modal; null = new
 let projDraft  = null;              // in-progress draft while modal is open
 let projPickerIdx = -1;             // keyboard-highlighted picker row
+let projectView = (() => { try { return localStorage.getItem('fv-proj-view') === 'list' ? 'list' : 'grid'; } catch(e) { return 'grid'; } })();
+
+function setProjectView(mode) {
+  projectView = (mode === 'list') ? 'list' : 'grid';
+  try { localStorage.setItem('fv-proj-view', projectView); } catch(e) {}
+  renderProjects();
+}
 
 function newProjectId() { return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function fmtBytes(n) {
@@ -3641,12 +3698,55 @@ function fmtBytes(n) {
   return (n/1024/1024).toFixed(1) + ' MB';
 }
 
-// ── Grid render ───────────────────────────────────────────────────────────────
+// ── Shared card-fragment helpers ──────────────────────────────────────────────
+function projDotsHtml(keys) {
+  return keys.slice(0, 6).map(k => {
+    const cat = catalog[k];
+    if (!cat) return `<div class="proj-dot oos" title="Missing from catalog" style="background:var(--surface3);color:var(--text3)"><span class="pd-num">?</span></div>`;
+    const count = inventory[k]?.count || 0;
+    const cls = count === 0 ? 'oos' : (count === 1 ? 'low' : '');
+    const hex = colorHex(cat.color);
+    return `<div class="proj-dot ${cls}" style="background:${hex};color:${textOn(hex)}" title="${escapeHtml(cat.color || '')} · ${count} in stock"><span class="pd-num">${count}</span></div>`;
+  }).join('');
+}
+
+function projStockBadge(keys, variant /* 'overlay' | 'pill' */) {
+  if (!keys.length) return '';
+  const anyMissing = keys.some(k => (inventory[k]?.count || 0) === 0);
+  const cls = variant === 'pill' ? 'proj-row-badge' : 'proj-badge';
+  return anyMissing
+    ? `<div class="${cls} warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Missing stock</div>`
+    : `<div class="${cls} ok"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>In stock</div>`;
+}
+
+function projLinksHtml(p) {
+  const src = p.sourceUrl
+    ? `<a class="proj-link" href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="Open model source" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg></a>` : '';
+  const tc = p.tinkercadUrl
+    ? `<a class="proj-link" href="${escapeHtml(p.tinkercadUrl)}" target="_blank" rel="noopener noreferrer" title="Open Tinkercad design" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l3 3a1 1 0 001.4 0l9-9a1 1 0 000-1.4l-3-3z"/><path d="M11 7l3 3M3 3l5 5"/></svg></a>` : '';
+  return src + tc;
+}
+
+function projThumbHtml(p) {
+  return p.thumbUrl
+    ? `<img src="${p.thumbUrl}" alt="" loading="lazy">`
+    : `<div class="proj-thumb-fallback"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg>${p.fileName ? escapeHtml(p.fileName).slice(0, 24) : 'No thumbnail'}</div>`;
+}
+
+// ── Grid / list render ────────────────────────────────────────────────────────
 function renderProjects() {
   const grid = document.getElementById('proj-grid');
   const sub  = document.getElementById('proj-sub');
   const badge = document.getElementById('proj-badge');
   if (!grid) return;
+
+  // Sync the view toggle's active state
+  const gb = document.getElementById('pv-grid'), lb = document.getElementById('pv-list');
+  if (gb) gb.classList.toggle('active', projectView === 'grid');
+  if (lb) lb.classList.toggle('active', projectView === 'list');
+  grid.classList.toggle('view-list', projectView === 'list');
+  grid.classList.toggle('view-grid', projectView !== 'list');
+
   const items = Object.values(projects);
   const q = (document.getElementById('pq')?.value || '').toLowerCase();
   const filtered = items.filter(p => {
@@ -3684,52 +3784,63 @@ function renderProjects() {
     return;
   }
 
-  grid.innerHTML = filtered.map(p => {
-    const keys = p.filamentKeys || [];
-    const dots = keys.slice(0, 6).map(k => {
-      const cat = catalog[k];
-      if (!cat) return `<div class="proj-dot oos" title="Missing from catalog" style="background:var(--surface3);color:var(--text3)"><span class="pd-num">?</span></div>`;
-      const inv = inventory[k];
-      const count = inv?.count || 0;
-      const cls = count === 0 ? 'oos' : (count === 1 ? 'low' : '');
-      const hex = colorHex(cat.color);
-      const txt = textOn(hex);
-      return `<div class="proj-dot ${cls}" style="background:${hex};color:${txt}" title="${escapeHtml(cat.color || '')} · ${count} in stock"><span class="pd-num">${count}</span></div>`;
-    }).join('');
-    const more = keys.length > 6 ? `<span class="proj-dot-more">+${keys.length - 6}</span>` : '';
-    const stockOk = keys.length > 0 && keys.every(k => (inventory[k]?.count || 0) > 0);
-    const anyMissing = keys.some(k => (inventory[k]?.count || 0) === 0);
-    const badge = keys.length === 0
-      ? ''
-      : (anyMissing
-          ? `<div class="proj-badge warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Missing stock</div>`
-          : `<div class="proj-badge ok"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>In stock</div>`);
-    const thumb = p.thumbUrl
-      ? `<img src="${p.thumbUrl}" alt="" loading="lazy">`
-      : `<div class="proj-thumb-fallback"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg>${p.fileName ? escapeHtml(p.fileName).slice(0, 24) : 'No thumbnail'}</div>`;
-    const printed = Math.max(0, (p.printedCount || 0) | 0);
-    const printsBadge = printed > 0
-      ? `<div class="proj-prints-badge" title="${printed} printed copy${printed !== 1 ? 'ies' : ''} in stock"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg><span class="pc-num">×${printed}</span></div>`
-      : '';
-    return `<div class="proj-card" onclick="openProject('${p.id}')">
-      <div class="proj-thumb">${thumb}${printsBadge}${badge}</div>
-      <div class="proj-body">
-        <div class="proj-name">${escapeHtml(p.name || 'Untitled project')}</div>
-        <div class="proj-filaments">${dots}${more || (keys.length === 0 ? '<span class="proj-dot-more">no filaments tagged</span>' : '')}</div>
-        <div class="proj-meta">
-          <div class="proj-meta-file">
-            ${p.fileName
-              ? `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(p.fileName)}</span>`
-              : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>no file attached</span>`}
-          </div>
-          <div class="proj-meta-links">
-            ${p.sourceUrl ? `<a class="proj-link" href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="Open model source" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg></a>` : ''}
-            ${p.tinkercadUrl ? `<a class="proj-link" href="${escapeHtml(p.tinkercadUrl)}" target="_blank" rel="noopener noreferrer" title="Open Tinkercad design" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l3 3a1 1 0 001.4 0l9-9a1 1 0 000-1.4l-3-3z"/><path d="M11 7l3 3M3 3l5 5"/></svg></a>` : ''}
-          </div>
+  grid.innerHTML = filtered.map(p => projectView === 'list' ? renderProjectRow(p) : renderProjectCard(p)).join('');
+}
+
+function renderProjectCard(p) {
+  const keys = p.filamentKeys || [];
+  const dots = projDotsHtml(keys);
+  const more = keys.length > 6 ? `<span class="proj-dot-more">+${keys.length - 6}</span>` : '';
+  const badge = projStockBadge(keys, 'overlay');
+  const thumb = projThumbHtml(p);
+  const printed = Math.max(0, (p.printedCount || 0) | 0);
+  const printsBadge = printed > 0
+    ? `<div class="proj-prints-badge" title="${printed} printed copy${printed !== 1 ? 'ies' : ''} in stock"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg><span class="pc-num">×${printed}</span></div>`
+    : '';
+  return `<div class="proj-card" onclick="openProject('${p.id}')">
+    <div class="proj-thumb">${thumb}${printsBadge}${badge}</div>
+    <div class="proj-body">
+      <div class="proj-name">${escapeHtml(p.name || 'Untitled project')}</div>
+      <div class="proj-filaments">${dots}${more || (keys.length === 0 ? '<span class="proj-dot-more">no filaments tagged</span>' : '')}</div>
+      <div class="proj-meta">
+        <div class="proj-meta-file">
+          ${p.fileName
+            ? `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(p.fileName)}</span>`
+            : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>no file attached</span>`}
         </div>
+        <div class="proj-meta-links">${projLinksHtml(p)}</div>
       </div>
-    </div>`;
-  }).join('');
+    </div>
+  </div>`;
+}
+
+function renderProjectRow(p) {
+  const keys = p.filamentKeys || [];
+  const dots = projDotsHtml(keys);
+  const more = keys.length > 6 ? `<span class="proj-dot-more">+${keys.length - 6}</span>` : '';
+  const badge = projStockBadge(keys, 'pill');
+  const thumb = projThumbHtml(p);
+  const printed = Math.max(0, (p.printedCount || 0) | 0);
+  const printsPill = printed > 0
+    ? `<div class="proj-row-prints" title="${printed} printed copy${printed !== 1 ? 'ies' : ''} in stock"><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 15l9 6 9-6"/></svg><span class="pc-num">×${printed}</span></div>`
+    : '';
+  return `<div class="proj-row" onclick="openProject('${p.id}')">
+    <div class="proj-row-thumb">${thumb}</div>
+    <div class="proj-row-body">
+      <div class="proj-row-name">${escapeHtml(p.name || 'Untitled project')}</div>
+      <div class="proj-row-sub">
+        <div class="proj-filaments">${dots}${more || (keys.length === 0 ? '<span class="proj-dot-more">no filaments tagged</span>' : '')}</div>
+        ${p.fileName
+          ? `<span class="proj-row-file"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${escapeHtml(p.fileName)}</span>`
+          : ''}
+      </div>
+    </div>
+    <div class="proj-row-right">
+      ${printsPill}
+      ${badge}
+      ${projLinksHtml(p)}
+    </div>
+  </div>`;
 }
 
 function escapeHtml(s) {
@@ -3783,6 +3894,7 @@ function openProject(id) {
   const urlEl = document.getElementById('pm-thumb-url'); if (urlEl) urlEl.value = '';
   document.getElementById('pm-del-btn').style.display  = id ? 'inline-flex' : 'none';
   document.getElementById('pm-dl-btn').style.display   = (id && projDraft.fileUrl) ? 'inline-flex' : 'none';
+  document.getElementById('pm-bambu-btn').style.display = (id && projDraft.fileUrl) ? 'inline-flex' : 'none';
   pmSetStatus(null);
   pmRenderPrinted();
   pmRenderThumb();
@@ -4238,6 +4350,24 @@ function downloadProjectFile() {
   a.download = projDraft.fileName || 'project.3mf';
   a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+// Launch the .3mf in Bambu Studio via the deep-link protocol it registers on
+// install (same thing MakerWorld's "Open in Bambu Studio" button does). The
+// browser will prompt the user the first time to allow opening the external app.
+function openInBambuStudio() {
+  if (!projDraft?.fileUrl) { toast('No 3MF uploaded for this project yet'); return; }
+  // Strip scheme + cache-buster; Bambu Studio expects the bare URL path
+  const clean = projDraft.fileUrl.split('?')[0].replace(/^https?:\/\//i, '');
+  const deepLink = 'bambustudioopen://' + clean;
+  // Use a transient hidden iframe so the browser doesn't navigate the whole page
+  // if no handler is registered.
+  const frame = document.createElement('iframe');
+  frame.style.display = 'none';
+  frame.src = deepLink;
+  document.body.appendChild(frame);
+  setTimeout(() => frame.remove(), 1500);
+  toast('Opening in Bambu Studio…');
 }
 
 // ════════════════════════════════════════════════
