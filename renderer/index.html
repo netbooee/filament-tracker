@@ -330,12 +330,19 @@
   .proj-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1;}
   .proj-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-0.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .proj-filaments{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
-  .proj-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--surface);box-shadow:0 0 0 1px var(--border);flex-shrink:0;}
-  .proj-dot.low{box-shadow:0 0 0 1px var(--red);}
-  .proj-dot.oos{box-shadow:0 0 0 1px var(--red);opacity:.5;}
-  .proj-dot-more{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text3);font-weight:600;margin-left:3px;}
-  .proj-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text3);margin-top:auto;}
-  .proj-meta svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;}
+  .proj-dot{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--surface);box-shadow:0 0 0 1px var(--border);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;}
+  .proj-dot.low{box-shadow:0 0 0 1.5px var(--red);}
+  .proj-dot.oos{box-shadow:0 0 0 1.5px var(--red);opacity:.55;}
+  .proj-dot .pd-num{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11px;line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
+  .proj-dot-more{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text3);font-weight:600;margin-left:3px;align-self:center;}
+  .proj-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text3);margin-top:auto;min-width:0;}
+  .proj-meta svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0;}
+  .proj-meta-file{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;}
+  .proj-meta-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .proj-meta-links{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;}
+  .proj-link{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--surface2);color:var(--text3);text-decoration:none;transition:all .12s;border:1px solid var(--border);}
+  .proj-link:hover{color:var(--teal);background:var(--teal-light);border-color:var(--teal-border);}
+  .proj-link svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;}
 
   /* PROJECT MODAL + FILAMENT PICKER */
   .modal-wide{width:640px;max-width:94vw;max-height:88vh;display:flex;flex-direction:column;}
@@ -397,6 +404,9 @@
   @keyframes pm-spin{to{transform:rotate(360deg)}}
   .pm-status-body{flex:1;min-width:0;}
   .pm-status-body code{background:transparent;color:inherit;border:none;padding:0;font-size:11.5px;}
+  .pm-links-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  @media (max-width:560px){ .pm-links-row{grid-template-columns:1fr;} }
+  .pm-links-row .f-input{margin-bottom:0;}
   .pm-printed-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:11px;margin-bottom:14px;}
   .pm-printed-row .pm-printed-copy{min-width:0;flex:1;}
   .pm-printed-row .f-label{margin-bottom:3px;}
@@ -1518,6 +1528,18 @@
             <button type="button" class="btn btn-g btn-sm" onclick="pmLoadThumbUrl()">Fetch</button>
           </div>
           <div style="font-size:10.5px;color:var(--text4);margin-top:5px;">Tip: you can also just paste (⌘V / Ctrl+V) an image anywhere in this modal.</div>
+        </div>
+      </div>
+
+      <!-- External links -->
+      <div class="pm-links-row">
+        <div>
+          <label class="f-label" for="pm-source-url">Model source link</label>
+          <input class="f-input" type="url" id="pm-source-url" placeholder="https://makerworld.com/… · printables.com · thingiverse">
+        </div>
+        <div>
+          <label class="f-label" for="pm-tinkercad-url">Tinkercad design</label>
+          <input class="f-input" type="url" id="pm-tinkercad-url" placeholder="https://www.tinkercad.com/things/…">
         </div>
       </div>
 
@@ -3666,12 +3688,13 @@ function renderProjects() {
     const keys = p.filamentKeys || [];
     const dots = keys.slice(0, 6).map(k => {
       const cat = catalog[k];
-      if (!cat) return `<div class="proj-dot oos" title="Missing from catalog" style="background:var(--surface3)"></div>`;
+      if (!cat) return `<div class="proj-dot oos" title="Missing from catalog" style="background:var(--surface3);color:var(--text3)"><span class="pd-num">?</span></div>`;
       const inv = inventory[k];
       const count = inv?.count || 0;
       const cls = count === 0 ? 'oos' : (count === 1 ? 'low' : '');
       const hex = colorHex(cat.color);
-      return `<div class="proj-dot ${cls}" style="background:${hex}" title="${cat.color || ''} · ${count} in stock"></div>`;
+      const txt = textOn(hex);
+      return `<div class="proj-dot ${cls}" style="background:${hex};color:${txt}" title="${escapeHtml(cat.color || '')} · ${count} in stock"><span class="pd-num">${count}</span></div>`;
     }).join('');
     const more = keys.length > 6 ? `<span class="proj-dot-more">+${keys.length - 6}</span>` : '';
     const stockOk = keys.length > 0 && keys.every(k => (inventory[k]?.count || 0) > 0);
@@ -3694,9 +3717,15 @@ function renderProjects() {
         <div class="proj-name">${escapeHtml(p.name || 'Untitled project')}</div>
         <div class="proj-filaments">${dots}${more || (keys.length === 0 ? '<span class="proj-dot-more">no filaments tagged</span>' : '')}</div>
         <div class="proj-meta">
-          ${p.fileName
-            ? `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(p.fileName)}</span>`
-            : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>no file attached</span>`}
+          <div class="proj-meta-file">
+            ${p.fileName
+              ? `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(p.fileName)}</span>`
+              : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>no file attached</span>`}
+          </div>
+          <div class="proj-meta-links">
+            ${p.sourceUrl ? `<a class="proj-link" href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="Open model source" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg></a>` : ''}
+            ${p.tinkercadUrl ? `<a class="proj-link" href="${escapeHtml(p.tinkercadUrl)}" target="_blank" rel="noopener noreferrer" title="Open Tinkercad design" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l3 3a1 1 0 001.4 0l9-9a1 1 0 000-1.4l-3-3z"/><path d="M11 7l3 3M3 3l5 5"/></svg></a>` : ''}
+          </div>
         </div>
       </div>
     </div>`;
@@ -3725,6 +3754,8 @@ function openProject(id) {
         filamentKeys: [...(src.filamentKeys || [])],
         tags: [...(src.tags || [])],
         printedCount: Number.isFinite(src.printedCount) ? src.printedCount : 0,
+        sourceUrl: src.sourceUrl || '',
+        tinkercadUrl: src.tinkercadUrl || '',
         createdAt: src.createdAt,
         updatedAt: src.updatedAt,
         _newThumbFile: null,
@@ -3736,6 +3767,7 @@ function openProject(id) {
         id: newProjectId(),
         name: '', notes: '', thumbUrl: null, fileUrl: null, fileName: '', fileSize: 0,
         filamentKeys: [], tags: [], printedCount: 0,
+        sourceUrl: '', tinkercadUrl: '',
         _newThumbFile: null, _newModelFile: null,
         _clearThumb: false, _clearFile: false,
       };
@@ -3745,6 +3777,8 @@ function openProject(id) {
     : 'Drop a 3MF file in and tag the filaments you’ll use.';
   document.getElementById('pm-name').value  = projDraft.name;
   document.getElementById('pm-notes').value = projDraft.notes;
+  document.getElementById('pm-source-url').value    = projDraft.sourceUrl    || '';
+  document.getElementById('pm-tinkercad-url').value = projDraft.tinkercadUrl || '';
   document.getElementById('pm-picker-input').value = '';
   const urlEl = document.getElementById('pm-thumb-url'); if (urlEl) urlEl.value = '';
   document.getElementById('pm-del-btn').style.display  = id ? 'inline-flex' : 'none';
@@ -4091,8 +4125,10 @@ async function saveProject() {
   if (!projDraft) return;
   const name = document.getElementById('pm-name').value.trim();
   if (!name) { toast('Give the project a name first'); document.getElementById('pm-name').focus(); return; }
-  projDraft.name  = name;
-  projDraft.notes = document.getElementById('pm-notes').value.trim();
+  projDraft.name         = name;
+  projDraft.notes        = document.getElementById('pm-notes').value.trim();
+  projDraft.sourceUrl    = document.getElementById('pm-source-url').value.trim();
+  projDraft.tinkercadUrl = document.getElementById('pm-tinkercad-url').value.trim();
 
   const btn = document.getElementById('pm-save-btn');
   btn.disabled = true; btn.style.opacity = '0.6';
@@ -4154,6 +4190,8 @@ async function saveProject() {
       filamentKeys: projDraft.filamentKeys,
       tags: projDraft.tags || [],
       printedCount: Math.max(0, (projDraft.printedCount || 0) | 0),
+      sourceUrl:    projDraft.sourceUrl    || '',
+      tinkercadUrl: projDraft.tinkercadUrl || '',
       createdAt: projDraft.createdAt || now,
       updatedAt: now,
     };
