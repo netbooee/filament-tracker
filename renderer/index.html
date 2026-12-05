@@ -375,7 +375,8 @@
   .pm-picker-input:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-light);}
   .pm-picker-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--text4);fill:none;stroke-width:2;pointer-events:none;}
   .pm-picker-plus{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text4);font-size:14px;pointer-events:none;}
-  .pm-picker-list{position:absolute;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);z-index:10;display:none;}
+  /* position:fixed + JS placement so the dropdown escapes the modal's overflow:auto clip */
+  .pm-picker-list{position:fixed;max-height:240px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);z-index:620;display:none;}
   .pm-picker-list.open{display:block;}
   .pm-picker-item{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:7px 10px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border);}
   .pm-picker-item:last-child{border-bottom:none;}
@@ -3901,7 +3902,33 @@ function pmClearFile() {
 }
 
 // ── Modal: filament picker ────────────────────────────────────────────────────
+// Position the picker list in viewport coordinates (position:fixed) so it
+// escapes the modal body's overflow:auto clip and is always visible.
+function pmPositionPicker() {
+  const input = document.getElementById('pm-picker-input');
+  const list  = document.getElementById('pm-picker-list');
+  if (!input || !list || !list.classList.contains('open')) return;
+  const r = input.getBoundingClientRect();
+  const vh = window.innerHeight, margin = 12;
+  const below = vh - r.bottom - margin, above = r.top - margin;
+  const openUp = below < 180 && above > below;
+  list.style.left  = r.left + 'px';
+  list.style.width = r.width + 'px';
+  if (openUp) {
+    list.style.top    = 'auto';
+    list.style.bottom = (vh - r.top + 4) + 'px';
+    list.style.maxHeight = Math.min(280, above) + 'px';
+  } else {
+    list.style.bottom = 'auto';
+    list.style.top    = (r.bottom + 4) + 'px';
+    list.style.maxHeight = Math.min(280, below) + 'px';
+  }
+}
+window.addEventListener('scroll', pmPositionPicker, true);
+window.addEventListener('resize', pmPositionPicker);
+
 function pmPickerFilter() {
+  if (!projDraft) return;
   const q = document.getElementById('pm-picker-input').value.trim().toLowerCase();
   const list = document.getElementById('pm-picker-list');
   const taken = new Set(projDraft.filamentKeys);
@@ -3910,8 +3937,12 @@ function pmPickerFilter() {
     .filter(c => !q || [c.color, c.name, c.brand, c.material, c.filamentType].some(v => (v || '').toLowerCase().includes(q)))
     .sort((a, b) => (a.color || '').localeCompare(b.color || ''))
     .slice(0, 50);
+  const catalogSize = Object.keys(catalog).length;
   if (!items.length) {
-    list.innerHTML = `<div class="pm-picker-empty">${q ? 'No matching catalog entries.' : 'No catalog entries to add.'}</div>`;
+    const msg = catalogSize === 0
+      ? 'Your catalog is empty — import or add catalog entries first (Catalog tab).'
+      : (q ? 'No matching catalog entries.' : 'All catalog entries are already tagged on this project.');
+    list.innerHTML = `<div class="pm-picker-empty">${msg}</div>`;
   } else {
     list.innerHTML = items.map((c, i) => {
       const count = inventory[c.filamentKey]?.count || 0;
@@ -3928,6 +3959,7 @@ function pmPickerFilter() {
     }).join('');
   }
   list.classList.add('open');
+  pmPositionPicker();
 }
 function pmPickerClose() {
   const list = document.getElementById('pm-picker-list');
