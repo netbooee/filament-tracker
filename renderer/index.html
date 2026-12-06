@@ -1717,7 +1717,7 @@
         <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download .3mf
       </button>
-      <button class="btn btn-t btn-sm" id="pm-bambu-btn" onclick="openInBambuStudio()" style="display:none" title="Downloads the .3mf — click it in your browser's downloads bar to open in Bambu Studio">
+      <button class="btn btn-t btn-sm" id="pm-bambu-btn" onclick="openInBambuStudio()" style="display:none" title="Tries the Bambu Studio deep link; if that's silently rejected, the .3mf is also queued as a download so you can double-click it">
         <svg viewBox="0 0 24 24"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5"/><line x1="12" y1="12" x2="12" y2="3"/><line x1="12" y1="12" x2="20" y2="7.5"/><line x1="12" y1="12" x2="4" y2="7.5"/></svg>
         Open in Bambu Studio
       </button>
@@ -4517,20 +4517,37 @@ function downloadProjectFile() {
 // browser will prompt the user the first time to allow opening the external app.
 function openInBambuStudio() {
   if (!projDraft?.fileUrl) { toast('No 3MF uploaded for this project yet'); return; }
-  // Bambu Studio's bambustudioopen:// deep link silently fails for non-whitelisted
-  // hosts (anything outside MakerWorld / Bambu Lab), even after the trust prompt.
-  // Instead: force a real download via Supabase's ?download param, then macOS's
-  // default .3mf handler (Bambu Studio, for anyone who installed it) opens it
-  // when the user clicks the file in their browser's downloads bar.
   const fileName = projDraft.fileName || 'project.3mf';
-  const base = projDraft.fileUrl.split('?')[0];
-  const url = `${base}?download=${encodeURIComponent(fileName)}`;
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove();
-  toast('Downloaded — click it in your downloads bar to open in Bambu Studio');
+  const base     = projDraft.fileUrl.split('?')[0];
+
+  // Attempt 1: fire the bambustudioopen:// deep link via a direct anchor click.
+  // Chrome and Safari both route this to the OS protocol handler. If Bambu
+  // Studio accepts the URL, it opens the model directly — zero further clicks.
+  // Browsers block popup-style iframes for custom schemes; a user-gesture-chained
+  // anchor click is the current best way to invoke them.
+  const deepLink = 'bambustudioopen://' + base.replace(/^https?:\/\//i, '');
+  const a1 = document.createElement('a');
+  a1.href = deepLink;
+  a1.rel  = 'noopener';
+  a1.style.display = 'none';
+  document.body.appendChild(a1); a1.click();
+  setTimeout(() => a1.remove(), 500);
+
+  // Attempt 2 (fallback): queue a real download. If Bambu silently rejects the
+  // deep link (which it does for non-whitelisted hosts), the user still has the
+  // .3mf in their downloads bar — one click to open via the OS's default handler.
+  // We do the download a beat later so the browser doesn't suppress it as a
+  // duplicate navigation while the protocol prompt is appearing.
+  setTimeout(() => {
+    const dlUrl = `${base}?download=${encodeURIComponent(fileName)}`;
+    const a2 = document.createElement('a');
+    a2.href = dlUrl;
+    a2.download = fileName;
+    a2.rel = 'noopener';
+    document.body.appendChild(a2); a2.click(); a2.remove();
+  }, 400);
+
+  toast('Opening in Bambu Studio — fallback download starting too');
 }
 
 // ════════════════════════════════════════════════
