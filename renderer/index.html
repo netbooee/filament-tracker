@@ -1687,7 +1687,7 @@
         <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download .3mf
       </button>
-      <button class="btn btn-t btn-sm" id="pm-bambu-btn" onclick="openInBambuStudio()" style="display:none" title="Opens in Bambu Studio if installed on this device">
+      <button class="btn btn-t btn-sm" id="pm-bambu-btn" onclick="openInBambuStudio()" style="display:none" title="Downloads the .3mf — click it in your browser's downloads bar to open in Bambu Studio">
         <svg viewBox="0 0 24 24"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5"/><line x1="12" y1="12" x2="12" y2="3"/><line x1="12" y1="12" x2="20" y2="7.5"/><line x1="12" y1="12" x2="4" y2="7.5"/></svg>
         Open in Bambu Studio
       </button>
@@ -4453,17 +4453,20 @@ function downloadProjectFile() {
 // browser will prompt the user the first time to allow opening the external app.
 function openInBambuStudio() {
   if (!projDraft?.fileUrl) { toast('No 3MF uploaded for this project yet'); return; }
-  // Strip scheme + cache-buster; Bambu Studio expects the bare URL path
-  const clean = projDraft.fileUrl.split('?')[0].replace(/^https?:\/\//i, '');
-  const deepLink = 'bambustudioopen://' + clean;
-  // Use a transient hidden iframe so the browser doesn't navigate the whole page
-  // if no handler is registered.
-  const frame = document.createElement('iframe');
-  frame.style.display = 'none';
-  frame.src = deepLink;
-  document.body.appendChild(frame);
-  setTimeout(() => frame.remove(), 1500);
-  toast('Opening in Bambu Studio…');
+  // Bambu Studio's bambustudioopen:// deep link silently fails for non-whitelisted
+  // hosts (anything outside MakerWorld / Bambu Lab), even after the trust prompt.
+  // Instead: force a real download via Supabase's ?download param, then macOS's
+  // default .3mf handler (Bambu Studio, for anyone who installed it) opens it
+  // when the user clicks the file in their browser's downloads bar.
+  const fileName = projDraft.fileName || 'project.3mf';
+  const base = projDraft.fileUrl.split('?')[0];
+  const url = `${base}?download=${encodeURIComponent(fileName)}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Downloaded — click it in your downloads bar to open in Bambu Studio');
 }
 
 // ════════════════════════════════════════════════
