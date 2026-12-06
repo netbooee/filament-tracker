@@ -263,6 +263,8 @@
 
   /* IMPORT */
   .import-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .import-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  @media (max-width:560px){ .import-actions{flex-direction:column;align-items:stretch;} .import-actions .btn{margin-left:0!important;justify-content:center;} }
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s;}
   .card:hover{border-color:var(--border2);box-shadow:var(--shadow-md);}
   .card-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:5px;letter-spacing:-0.015em;}
@@ -730,15 +732,6 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         Help
       </button>
-      <div class="nav-section">Actions</div>
-      <button class="nav-btn" onclick="exportInventoryCSV()">
-        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Export Inventory
-      </button>
-      <button class="nav-btn" onclick="confirmClearInventory()" style="color:var(--red);">
-        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-        Clear Inventory
-      </button>
       <div class="sidebar-foot">
         <div class="save-row"><div class="save-pip" id="save-pip"></div><span id="save-txt">Saved</span></div>
         <div class="data-path" id="dp"></div>
@@ -982,53 +975,57 @@
         <div class="page-head">
           <div><div class="page-title">Import Data</div><div class="page-sub">Catalog re-imports merge — existing inventory is preserved</div></div>
         </div>
-        <div class="import-grid">
-          <div class="card">
-            <div class="card-title">UPC Scan or Paste</div>
-            <div class="card-desc">Upload a <code>.txt</code> file, use a hand scanner, or paste UPCs directly below — one per line. Duplicates add +1 spool each.</div>
 
-            <!-- Mode toggle -->
-            <div class="tab-bar" style="margin-bottom:12px;">
-              <button class="tab-btn active" id="scan-tab-file"  onclick="setScanMode('file')">Upload File</button>
-              <button class="tab-btn"        id="scan-tab-paste" onclick="setScanMode('paste')">Paste UPCs or Use Scanner</button>
-            </div>
+        <!-- 1 ─ Scan or paste UPCs (primary action, full width) -->
+        <div class="card">
+          <div class="card-title">UPC Scan or Paste</div>
+          <div class="card-desc">Use a hand scanner, paste UPCs directly, or upload a <code>.txt</code> file — one per line. Duplicates add +1 spool each.</div>
 
-            <!-- File upload mode -->
-            <div id="scan-mode-file">
-              <div class="drop-zone" id="dz-s" onclick="openFile('scan')"
-                ondragover="dzo(event,'dz-s')" ondragleave="dzl('dz-s')" ondrop="dzd(event,'scan')">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7v1M7 11v1M7 15v1M12 7v1M12 11v1M12 15v1M17 7v1M17 11v1M17 15v1"/></svg>
-                <p><strong>Click to browse</strong> or drag &amp; drop</p>
-                <p class="hint">.txt · one UPC per line</p>
-              </div>
-            </div>
+          <!-- Mode toggle: paste is now the default -->
+          <div class="tab-bar" style="margin-bottom:12px;">
+            <button class="tab-btn active" id="scan-tab-paste" onclick="setScanMode('paste')">Paste UPCs or Use Scanner</button>
+            <button class="tab-btn"        id="scan-tab-file"  onclick="setScanMode('file')">Upload File</button>
+          </div>
 
-            <!-- Paste / Scanner mode -->
-            <div id="scan-mode-paste" style="display:none;">
-              <textarea id="paste-upcs"
-                placeholder="Use scanner or paste UPC's here — one per line:&#10;6949614921234&#10;6949614921235&#10;..."
-                style="width:100%;height:130px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);resize:vertical;outline:none;line-height:1.6;transition:border-color .15s;"
-                onfocus="this.style.borderColor='var(--teal-mid)'"
-                onblur="this.style.borderColor='var(--border)'"
-              ></textarea>
-              <button class="btn btn-p" onclick="processPastedScans()" style="margin-top:8px;width:100%;justify-content:center;">
-                <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                Process Pasted UPCs
-              </button>
-            </div>
+          <!-- Paste / Scanner mode (default) -->
+          <div id="scan-mode-paste">
+            <textarea id="paste-upcs"
+              placeholder="Use scanner or paste UPC's here — one per line:&#10;6949614921234&#10;6949614921235&#10;..."
+              style="width:100%;height:150px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);resize:vertical;outline:none;line-height:1.6;transition:border-color .15s;"
+              onfocus="this.style.borderColor='var(--teal-mid)'"
+              onblur="this.style.borderColor='var(--border)'"
+            ></textarea>
+            <button class="btn btn-p" onclick="processPastedScans()" style="margin-top:8px;width:100%;justify-content:center;">
+              <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              Process Pasted UPCs
+            </button>
+          </div>
 
-            <div class="res-msg" id="r-scan"></div>
-            <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button class="btn btn-g" onclick="dlScans()" style="font-size:11px;">
-                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download Sample Scans
-              </button>
-              <a href="https://amzn.to/3Pb146U" target="_blank" rel="noopener" style="font-size:11px;color:var(--teal);text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7v1M7 11v1M7 15v1M12 7v1M12 11v1M12 15v1M17 7v1M17 11v1M17 15v1"/></svg>
-                Buy a hand scanner ↗
-              </a>
+          <!-- File upload mode -->
+          <div id="scan-mode-file" style="display:none;">
+            <div class="drop-zone" id="dz-s" onclick="openFile('scan')"
+              ondragover="dzo(event,'dz-s')" ondragleave="dzl('dz-s')" ondrop="dzd(event,'scan')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7v1M7 11v1M7 15v1M12 7v1M12 11v1M12 15v1M17 7v1M17 11v1M17 15v1"/></svg>
+              <p><strong>Click to browse</strong> or drag &amp; drop</p>
+              <p class="hint">.txt · one UPC per line</p>
             </div>
           </div>
+
+          <div class="res-msg" id="r-scan"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-g" onclick="dlScans()" style="font-size:11px;">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Sample Scans
+            </button>
+            <a href="https://amzn.to/3Pb146U" target="_blank" rel="noopener" style="font-size:11px;color:var(--teal);text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7v1M7 11v1M7 15v1M12 7v1M12 11v1M12 15v1M17 7v1M17 11v1M17 15v1"/></svg>
+              Buy a hand scanner ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- 2 ─ Catalog import + manual add (secondary row) -->
+        <div class="import-grid">
           <div class="card">
             <div class="card-title">Filament Catalog</div>
             <div class="card-desc">CSV: <code>UPC, Brand, Material, Type, Color, Name</code><br>
@@ -1045,19 +1042,40 @@
               Download Sample Catalog
             </button>
           </div>
-        </div>
-        <div class="card" style="max-width:480px;">
-          <div class="card-title">Add Spool Manually</div>
-          <div class="card-desc">Enter a UPC — it will match against the catalog and be grouped with the matching filament in your inventory.</div>
-          <div class="f-2" style="margin-bottom:12px;">
-            <div><label class="f-label">UPC</label><input class="f-input" id="m-upc" placeholder="012345678901" style="margin:0"></div>
-            <div><label class="f-label">Quantity</label><input class="f-input" type="number" id="m-qty" value="1" min="1" style="margin:0"></div>
+
+          <div class="card">
+            <div class="card-title">Add Spool Manually</div>
+            <div class="card-desc">Enter a UPC — it will match against the catalog and be grouped with the matching filament in your inventory.</div>
+            <div class="f-2" style="margin-bottom:12px;">
+              <div><label class="f-label">UPC</label><input class="f-input" id="m-upc" placeholder="012345678901" style="margin:0"></div>
+              <div><label class="f-label">Quantity</label><input class="f-input" type="number" id="m-qty" value="1" min="1" style="margin:0"></div>
+            </div>
+            <button class="btn btn-p" onclick="manualAdd()">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add to Inventory
+            </button>
+            <div class="res-msg" id="r-man"></div>
           </div>
-          <button class="btn btn-p" onclick="manualAdd()">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add to Inventory
-          </button>
-          <div class="res-msg" id="r-man"></div>
+        </div>
+
+        <!-- 3 ─ Export + destructive actions -->
+        <div class="card">
+          <div class="card-title">Export &amp; Reset</div>
+          <div class="card-desc">Download a CSV of your current inventory or catalog. Clearing inventory keeps the catalog in place but removes every spool count.</div>
+          <div class="import-actions">
+            <button class="btn btn-g" onclick="exportInventoryCSV()">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Inventory
+            </button>
+            <button class="btn btn-g" onclick="exportCatalogCSV()">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Catalog
+            </button>
+            <button class="btn btn-d" onclick="confirmClearInventory()" style="margin-left:auto;">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+              Clear Inventory
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1149,7 +1167,7 @@
 
           <div class="help-section">
             <div class="help-section-title">Exporting your data</div>
-            <p>Go to <strong>More → Export Inventory</strong> (mobile) or <strong>Export Inventory</strong> in the sidebar (desktop) to download a full CSV of your current stock.</p>
+            <p>Go to <strong>Import → Export &amp; Reset</strong> to download a full CSV of your current inventory or catalog.</p>
           </div>
 
           <div class="help-section">
@@ -1232,14 +1250,6 @@
     <button class="bn-more-item" onclick="showView('unmatched');closeMobileMore()">
       <svg viewBox="0 0 24 24"><path d="M8.56 2.9A7 7 0 1120.54 15"/><path d="M3.34 7a10 10 0 0017.32 10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
       Unmatched Scans
-    </button>
-    <button class="bn-more-item" onclick="exportInventoryCSV();closeMobileMore()">
-      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Export Inventory
-    </button>
-    <button class="bn-more-item danger" onclick="confirmClearInventory();closeMobileMore()">
-      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-      Clear Inventory
     </button>
     <button class="bn-more-item" onclick="showView('help');closeMobileMore()">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
