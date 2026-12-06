@@ -249,10 +249,6 @@
   .cnt-btn{width:24px;height:24px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;transition:all .12s;}
   .cnt-btn:hover{border-color:var(--teal-mid);color:var(--teal);background:var(--teal-light);}
 
-  .loc-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:all .12s;}
-  .loc-tag::before{content:'';display:inline-block;width:10px;height:10px;flex-shrink:0;background:currentColor;mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2'%3E%3Cpath d='M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2'%3E%3Cpath d='M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.6;}
-  .loc-tag:hover{border-color:var(--teal-mid);color:var(--teal);background:var(--teal-light);}
-  .loc-tag.empty{color:var(--text4);font-style:italic;}
 
   /* EMPTY */
   .empty{text-align:center;padding:64px 20px;}
@@ -613,7 +609,6 @@
   .m-card-name{font-weight:600;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .m-card-meta{font-size:11.5px;color:var(--text3);margin-top:2px;}
   .m-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .m-card-loc{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:3px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
   .m-card-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
   .m-inv-badge{background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-border);border-radius:5px;padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;}
 
@@ -792,7 +787,6 @@
                 <th class="sortable" onclick="sortInv('filamentType')">Type</th>
                 <th>UPCs</th>
                 <th class="sortable" onclick="sortInv('count')">Spools</th>
-                <th class="sortable" onclick="sortInv('location')">Location</th>
                 <th></th>
               </tr></thead>
               <tbody id="inv-tbody"></tbody>
@@ -840,7 +834,6 @@
                 <th class="sortable" onclick="sortLS('filamentType')">Type</th>
                 <th>UPCs</th>
                 <th class="sortable" onclick="sortLS('count')">Spools</th>
-                <th class="sortable" onclick="sortLS('location')">Location</th>
                 <th></th>
               </tr></thead>
               <tbody id="ls-tbody"></tbody>
@@ -1140,7 +1133,6 @@
               <li><strong>Color swatch</strong> — visual colour chip</li>
               <li><strong>Name, Brand, Material, Type</strong> — from your catalog</li>
               <li><strong>Spool count</strong> — tap + or − to adjust as you use filament</li>
-              <li><strong>Location</strong> — tap to set where this filament lives (e.g. Shelf A, Dry Box 2)</li>
               <li><strong>★ Essential</strong> — star a filament you always want in stock. Use Essential Only to focus on just these.</li>
             </ul>
             <div class="help-tip">⚠️ Any filament with only 1 spool left shows a low-stock warning and a red count.</div>
@@ -1290,7 +1282,7 @@
       </div>
       <div class="welcome-step">
         <div class="welcome-num">3</div>
-        <div><strong>Track your spools</strong> — adjust counts with + / −, set storage locations, and get low-stock alerts.</div>
+        <div><strong>Track your spools</strong> — adjust counts with + / − and get low-stock alerts.</div>
       </div>
     </div>
     <div class="welcome-actions">
@@ -1342,8 +1334,6 @@
       </div>
     </div>
 
-    <label class="f-label">Storage Location</label>
-    <input class="f-input" id="m-loc" placeholder="e.g. Shelf A · Bin 3 · Dry Box 1">
     <label class="f-label">Spool Count</label>
     <input class="f-input" type="number" id="m-cnt" min="0">
     <div class="modal-foot">
@@ -2530,7 +2520,7 @@ function migrateOldData(d) {
         inventory[key] = { filamentKey: key, brand: item.brand, material: item.material,
           filamentType: item.filamentType || '', color: item.color,
           name: item.name || buildName(item.brand, item.material, item.filamentType, item.color),
-          upcs: upc ? [upc] : [], count: item.count || 0, location: item.location || '' };
+          upcs: upc ? [upc] : [], count: item.count || 0 };
       } else {
         inventory[key].count += item.count || 0;
         if (upc && !inventory[key].upcs.includes(upc)) inventory[key].upcs.push(upc);
@@ -3083,7 +3073,6 @@ function renderInv() {
     if (col === 'brand')  return it.brand || '';
     if (col === 'material') return it.material || '';
     if (col === 'filamentType') return it.filamentType || '';
-    if (col === 'location') return it.location || '';
     return '';
   };
 
@@ -3120,7 +3109,6 @@ function renderInv() {
             <button class="ess-toggle ${it.essential ? 'on' : ''}" onclick="toggleEssential('${it.filamentKey}')" title="${it.essential ? 'Essential — click to unmark' : 'Mark as Essential'}">${starIcon(it.essential)}</button>
           </div>
           <div class="m-card-foot">
-            <span class="m-card-loc" onclick="openEdit('${it.filamentKey}')">${it.location || 'No location'}</span>
             <div class="m-card-actions">
               <div class="cnt-group">
                 <button class="cnt-btn" onclick="adj('${it.filamentKey}',-1)">−</button>
@@ -3169,7 +3157,6 @@ function renderInv() {
         <span class="cnt-val ${low ? 'low' : ''}">${it.count}</span>
         <button class="cnt-btn" onclick="adj('${it.filamentKey}',1)" aria-label="Increase">+</button>
       </div></td>
-      <td><span class="loc-tag ${it.location ? '' : 'empty'}" onclick="openEdit('${it.filamentKey}')">${it.location || 'Set location'}</span></td>
       <td><button class="btn btn-g btn-sm" onclick="openEdit('${it.filamentKey}')">Edit</button></td>
     </tr>`;
   }).join('');
@@ -3180,7 +3167,7 @@ function renderInv() {
 function adj(key, d) {
   if (!inventory[key]) {
     if (d <= 0 || !catalog[key]) return; // nothing to decrement; no catalog entry to create from
-    inventory[key] = { ...catalog[key], count: 0, location: '' };
+    inventory[key] = { ...catalog[key], count: 0 };
   }
   inventory[key].count = Math.max(0, inventory[key].count + d);
   updateStats(); renderInv(); sched();
@@ -3205,7 +3192,7 @@ function renderLowStock() {
   // Source from catalog, join inventory count — shows 0-stock (never had or ran out) + 1-stock
   const lowItems = Object.values(catalog).map(cat => {
     const inv = inventory[cat.filamentKey] || {};
-    return { ...cat, count: inv.count || 0, location: inv.location || '', essential: inv.essential || cat.essential || false };
+    return { ...cat, count: inv.count || 0, essential: inv.essential || cat.essential || false };
   }).filter(i => i.count <= 1);
   const mats   = [...new Set(lowItems.map(i => i.material).filter(Boolean))].sort();
   const brands = [...new Set(lowItems.map(i => i.brand).filter(Boolean))].sort();
@@ -3223,7 +3210,6 @@ function renderLowStock() {
     if (col === 'brand')  return it.brand || '';
     if (col === 'material') return it.material || '';
     if (col === 'filamentType') return it.filamentType || '';
-    if (col === 'location') return it.location || '';
     return '';
   };
 
@@ -3258,7 +3244,6 @@ function renderLowStock() {
             <button class="ess-toggle ${it.essential ? 'on' : ''}" onclick="toggleEssential('${it.filamentKey}')" title="${it.essential ? 'Essential — click to unmark' : 'Mark as Essential'}">${starIcon(it.essential)}</button>
           </div>
           <div class="m-card-foot">
-            <span class="m-card-loc" onclick="openEdit('${it.filamentKey}')">${it.location || 'No location'}</span>
             <div class="m-card-actions">
               <div class="cnt-group">
                 <button class="cnt-btn" onclick="adj('${it.filamentKey}',-1)">−</button>
@@ -3306,7 +3291,6 @@ function renderLowStock() {
         <span class="cnt-val low">${it.count}</span>
         <button class="cnt-btn" onclick="adj('${it.filamentKey}',1)">+</button>
       </div></td>
-      <td><span class="loc-tag" onclick="openEdit('${it.filamentKey}')">${it.location || '—'}</span></td>
       <td><button class="btn btn-g btn-sm" onclick="openEdit('${it.filamentKey}')">Edit</button></td>
     </tr>`;
   }).join('');
@@ -3528,7 +3512,6 @@ function openEdit(key) {
   editUpcList = [...(it.upcs || [])];
   document.getElementById('m-title').textContent = it.name;
   document.getElementById('m-sub').textContent   = `${it.material}${it.filamentType ? ' · ' + it.filamentType : ''} · ${it.brand}`;
-  document.getElementById('m-loc').value = it.location || '';
   document.getElementById('m-cnt').value = it.count;
   renderEditUpcList();
   document.getElementById('ov-edit').classList.add('open');
@@ -3575,9 +3558,8 @@ function closeEdit() { document.getElementById('ov-edit').classList.remove('open
 
 function saveEdit() {
   if (!editKey || !inventory[editKey]) return;
-  inventory[editKey].location = document.getElementById('m-loc').value.trim();
-  inventory[editKey].count    = parseInt(document.getElementById('m-cnt').value) || 0;
-  inventory[editKey].upcs     = editUpcList;
+  inventory[editKey].count = parseInt(document.getElementById('m-cnt').value) || 0;
+  inventory[editKey].upcs  = editUpcList;
   if (inventory[editKey].count <= 0) delete inventory[editKey];
   closeEdit(); updateStats(); renderInv(); renderOrphans(); sched();
 }
@@ -4606,9 +4588,9 @@ function saveResolve() {
 // EXPORT
 // ════════════════════════════════════════════════
 async function exportInventoryCSV() {
-  const rows = [['Brand','Material','FilamentType','Color','Name','UPCs','Spools','Location']];
+  const rows = [['Brand','Material','FilamentType','Color','Name','UPCs','Spools']];
   Object.values(inventory).sort((a,b) => a.name.localeCompare(b.name)).forEach(i =>
-    rows.push([i.brand, i.material, i.filamentType||'', i.color, i.name, (i.upcs||[]).join(' | '), i.count, i.location||''])
+    rows.push([i.brand, i.material, i.filamentType||'', i.color, i.name, (i.upcs||[]).join(' | '), i.count])
   );
   await doExport(toCSV(rows), 'filament-vault-inventory.csv');
 }
