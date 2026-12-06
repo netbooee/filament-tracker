@@ -468,12 +468,24 @@
   .pm-price-input::before{content:"$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text4);font-size:13px;pointer-events:none;font-family:'Inter',sans-serif;}
   .pm-price-input input{width:100%;padding:9px 11px 9px 22px;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;}
   .pm-price-input input:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-light);}
-  .pm-profit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px 12px;background:var(--surface);border:1px dashed var(--border);border-radius:9px;}
-  .pm-profit-label{font-size:11.5px;font-weight:600;color:var(--text3);letter-spacing:.005em;}
-  .pm-profit-val{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;color:var(--text4);}
+  .pm-pnl{margin-top:11px;padding:12px 14px 13px;background:var(--surface);border:1px dashed var(--border);border-radius:9px;}
+  .pm-pnl-head{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:700;color:var(--text4);letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px;}
+  .pm-pnl-head::before,.pm-pnl-head::after{content:'';flex:1;height:1px;background:var(--border);}
+  .pm-pnl-line{display:flex;align-items:baseline;justify-content:space-between;padding:3px 0;font-size:12.5px;}
+  .pm-pnl-line > span:first-child{color:var(--text3);}
+  .pm-pnl-amt{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--text);}
+  .pm-pnl-amt.sub{color:var(--text3);}
+  .pm-pnl-rule{height:1px;background:var(--border);margin:6px 0 4px;}
+  .pm-pnl-total{padding-top:4px;align-items:center;}
+  .pm-pnl-total > span:first-child{color:var(--ink);font-weight:600;font-size:13px;letter-spacing:-.005em;}
+  .pm-profit-val{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:700;color:var(--text4);letter-spacing:-.01em;}
   .pm-profit-val.pos{color:var(--teal);}
   .pm-profit-val.neg{color:var(--red);}
-  .pm-profit-margin{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text4);margin-left:6px;}
+  .pm-margin-badge{display:none;align-items:center;gap:5px;margin-left:8px;padding:2px 9px;border-radius:999px;font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;vertical-align:2px;letter-spacing:.005em;}
+  .pm-margin-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+  .pm-margin-badge.good{display:inline-flex;background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-border);}
+  .pm-margin-badge.ok  {display:inline-flex;background:var(--amber-light);color:var(--amber);border:1px solid var(--amber-border);}
+  .pm-margin-badge.bad {display:inline-flex;background:var(--red-light);color:var(--red);border:1px solid var(--red-border);}
   .proj-profit-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.005em;}
   .proj-profit-badge.pos{background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-border);}
   .proj-profit-badge.neg{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);}
@@ -1666,9 +1678,17 @@
             <div class="pm-price-input"><input type="number" id="pm-shipping-cost" inputmode="decimal" min="0" step="0.01" placeholder="0.00" oninput="pmRenderProfit()"></div>
           </div>
         </div>
-        <div class="pm-profit-row">
-          <span class="pm-profit-label">Estimated profit per unit</span>
-          <span><span class="pm-profit-val" id="pm-profit-val">—</span><span class="pm-profit-margin" id="pm-profit-margin"></span></span>
+        <div class="pm-pnl">
+          <div class="pm-pnl-head">P&amp;L per unit</div>
+          <div class="pm-pnl-line"><span>Sale price</span><span class="pm-pnl-amt" id="pm-pnl-sale">—</span></div>
+          <div class="pm-pnl-line"><span>Unit cost</span><span class="pm-pnl-amt sub" id="pm-pnl-cost">—</span></div>
+          <div class="pm-pnl-line"><span>Shipping</span><span class="pm-pnl-amt sub" id="pm-pnl-ship">—</span></div>
+          <div class="pm-pnl-line"><span>Amazon fee (~15%)</span><span class="pm-pnl-amt sub" id="pm-pnl-fee">—</span></div>
+          <div class="pm-pnl-rule"></div>
+          <div class="pm-pnl-line pm-pnl-total">
+            <span>Profit per unit</span>
+            <span><span class="pm-profit-val" id="pm-profit-val">—</span><span class="pm-margin-badge" id="pm-profit-margin"></span></span>
+          </div>
         </div>
       </div>
 
@@ -4074,20 +4094,43 @@ function pmRenderProfit() {
   const valEl = document.getElementById('pm-profit-val');
   const mEl   = document.getElementById('pm-profit-margin');
   if (!valEl || !mEl) return;
-  const cost  = pmReadPriceInput('pm-unit-cost');
-  const sale  = pmReadPriceInput('pm-sale-price');
-  const ship  = pmReadPriceInput('pm-shipping-cost');
-  if (sale == null && cost == null && ship == null) {
-    valEl.textContent = '—'; valEl.className = 'pm-profit-val'; mEl.textContent = ''; return;
+  const saleEl = document.getElementById('pm-pnl-sale');
+  const costEl = document.getElementById('pm-pnl-cost');
+  const shipEl = document.getElementById('pm-pnl-ship');
+  const feeEl  = document.getElementById('pm-pnl-fee');
+
+  const cost = pmReadPriceInput('pm-unit-cost');
+  const sale = pmReadPriceInput('pm-sale-price');
+  const ship = pmReadPriceInput('pm-shipping-cost');
+  const any  = sale != null || cost != null || ship != null;
+
+  if (!any) {
+    saleEl.textContent = costEl.textContent = shipEl.textContent = feeEl.textContent = '—';
+    valEl.textContent = '—'; valEl.className = 'pm-profit-val';
+    mEl.textContent = ''; mEl.className = 'pm-margin-badge';
+    return;
   }
-  const fees   = (sale || 0) * AMAZON_FEE_PCT;
-  const profit = (sale || 0) - (cost || 0) - (ship || 0) - fees;
+
+  const saleV = sale || 0, costV = cost || 0, shipV = ship || 0;
+  const feeV  = saleV * AMAZON_FEE_PCT;
+  const profit = saleV - costV - shipV - feeV;
+
+  const money = n => '$' + n.toFixed(2);
+  saleEl.textContent =  money(saleV);
+  costEl.textContent = '−' + money(costV);
+  shipEl.textContent = '−' + money(shipV);
+  feeEl.textContent  = '−' + money(feeV);
+
   valEl.textContent = (profit < 0 ? '-$' : '$') + Math.abs(profit).toFixed(2);
   valEl.className = 'pm-profit-val ' + (profit > 0 ? 'pos' : profit < 0 ? 'neg' : '');
-  if (sale && sale > 0) {
-    const margin = ((profit / sale) * 100).toFixed(1);
-    mEl.textContent = `(${margin}% margin · $${fees.toFixed(2)} Amazon fee ~15%)`;
+
+  if (saleV > 0) {
+    const pct = (profit / saleV) * 100;
+    const cls = pct >= 30 ? 'good' : pct >= 15 ? 'ok' : 'bad';
+    mEl.className = 'pm-margin-badge ' + cls;
+    mEl.textContent = pct.toFixed(1) + '% margin';
   } else {
+    mEl.className = 'pm-margin-badge';
     mEl.textContent = '';
   }
 }
