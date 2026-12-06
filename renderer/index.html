@@ -454,6 +454,27 @@
   .pm-url-row{display:flex;gap:7px;margin-top:8px;}
   .pm-url-row input{flex:1;padding:7px 11px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;}
   .pm-url-row input:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-light);}
+  .pm-price-section{padding:12px 14px 14px;background:var(--bg);border:1px solid var(--border);border-radius:11px;margin-bottom:14px;}
+  .pm-price-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .pm-price-head .f-label{margin:0;}
+  .pm-price-head .pm-price-hint{font-size:11px;color:var(--text4);}
+  .pm-price-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media (max-width:560px){ .pm-price-row{grid-template-columns:1fr;} }
+  .pm-price-field{display:flex;flex-direction:column;gap:4px;}
+  .pm-price-field label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.01em;text-transform:uppercase;}
+  .pm-price-input{position:relative;}
+  .pm-price-input::before{content:"$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text4);font-size:13px;pointer-events:none;font-family:'Inter',sans-serif;}
+  .pm-price-input input{width:100%;padding:9px 11px 9px 22px;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;}
+  .pm-price-input input:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-light);}
+  .pm-profit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px 12px;background:var(--surface);border:1px dashed var(--border);border-radius:9px;}
+  .pm-profit-label{font-size:11.5px;font-weight:600;color:var(--text3);letter-spacing:.005em;}
+  .pm-profit-val{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;color:var(--text4);}
+  .pm-profit-val.pos{color:var(--teal);}
+  .pm-profit-val.neg{color:var(--red);}
+  .pm-profit-margin{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text4);margin-left:6px;}
+  .proj-profit-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.005em;}
+  .proj-profit-badge.pos{background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-border);}
+  .proj-profit-badge.neg{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);}
 
   /* DIVIDER */
   .divider{height:1px;background:var(--border);margin:16px 0;}
@@ -1612,6 +1633,32 @@
           <button class="cnt-btn" type="button" onclick="pmAdjustPrinted(-1)" aria-label="Decrease">−</button>
           <span class="cnt-val zero" id="pm-printed-count">0</span>
           <button class="cnt-btn" type="button" onclick="pmAdjustPrinted(1)" aria-label="Increase">+</button>
+        </div>
+      </div>
+
+      <!-- Pricing & profit -->
+      <div class="pm-price-section">
+        <div class="pm-price-head">
+          <label class="f-label">Pricing &amp; profit</label>
+          <span class="pm-price-hint">per unit, in dollars</span>
+        </div>
+        <div class="pm-price-row">
+          <div class="pm-price-field">
+            <label for="pm-unit-cost">Cost per unit</label>
+            <div class="pm-price-input"><input type="number" id="pm-unit-cost" inputmode="decimal" min="0" step="0.01" placeholder="0.00" oninput="pmRenderProfit()"></div>
+          </div>
+          <div class="pm-price-field">
+            <label for="pm-sale-price">Sale price</label>
+            <div class="pm-price-input"><input type="number" id="pm-sale-price" inputmode="decimal" min="0" step="0.01" placeholder="0.00" oninput="pmRenderProfit()"></div>
+          </div>
+          <div class="pm-price-field">
+            <label for="pm-shipping-cost">Est. shipping</label>
+            <div class="pm-price-input"><input type="number" id="pm-shipping-cost" inputmode="decimal" min="0" step="0.01" placeholder="0.00" oninput="pmRenderProfit()"></div>
+          </div>
+        </div>
+        <div class="pm-profit-row">
+          <span class="pm-profit-label">Estimated profit per unit</span>
+          <span><span class="pm-profit-val" id="pm-profit-val">—</span><span class="pm-profit-margin" id="pm-profit-margin"></span></span>
         </div>
       </div>
 
@@ -3719,6 +3766,17 @@ function projStockBadge(keys, variant /* 'overlay' | 'pill' */) {
     : `<div class="${cls} ok"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>In stock</div>`;
 }
 
+function projProfitBadge(p) {
+  const sale = Number.isFinite(p.salePrice) ? p.salePrice : null;
+  if (sale == null) return '';
+  const cost = Number.isFinite(p.unitCost) ? p.unitCost : 0;
+  const ship = Number.isFinite(p.shippingCost) ? p.shippingCost : 0;
+  const profit = sale - cost - ship;
+  const cls = profit >= 0 ? 'pos' : 'neg';
+  const txt = (profit < 0 ? '-$' : '$') + Math.abs(profit).toFixed(2);
+  return `<div class="proj-profit-badge ${cls}" title="Sale $${sale.toFixed(2)} − cost $${cost.toFixed(2)} − shipping $${ship.toFixed(2)}">${txt}</div>`;
+}
+
 function projLinksHtml(p) {
   const src = p.sourceUrl
     ? `<a class="proj-link" href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="Open model source" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg></a>` : '';
@@ -3808,7 +3866,7 @@ function renderProjectCard(p) {
             ? `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(p.fileName)}</span>`
             : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>no file attached</span>`}
         </div>
-        <div class="proj-meta-links">${projLinksHtml(p)}</div>
+        <div class="proj-meta-links">${projProfitBadge(p)}${projLinksHtml(p)}</div>
       </div>
     </div>
   </div>`;
@@ -3836,6 +3894,7 @@ function renderProjectRow(p) {
       </div>
     </div>
     <div class="proj-row-right">
+      ${projProfitBadge(p)}
       ${printsPill}
       ${badge}
       ${projLinksHtml(p)}
@@ -3867,6 +3926,9 @@ function openProject(id) {
         printedCount: Number.isFinite(src.printedCount) ? src.printedCount : 0,
         sourceUrl: src.sourceUrl || '',
         tinkercadUrl: src.tinkercadUrl || '',
+        unitCost:     Number.isFinite(src.unitCost)     ? src.unitCost     : null,
+        salePrice:    Number.isFinite(src.salePrice)    ? src.salePrice    : null,
+        shippingCost: Number.isFinite(src.shippingCost) ? src.shippingCost : null,
         createdAt: src.createdAt,
         updatedAt: src.updatedAt,
         _newThumbFile: null,
@@ -3879,6 +3941,7 @@ function openProject(id) {
         name: '', notes: '', thumbUrl: null, fileUrl: null, fileName: '', fileSize: 0,
         filamentKeys: [], tags: [], printedCount: 0,
         sourceUrl: '', tinkercadUrl: '',
+        unitCost: null, salePrice: null, shippingCost: null,
         _newThumbFile: null, _newModelFile: null,
         _clearThumb: false, _clearFile: false,
       };
@@ -3890,6 +3953,9 @@ function openProject(id) {
   document.getElementById('pm-notes').value = projDraft.notes;
   document.getElementById('pm-source-url').value    = projDraft.sourceUrl    || '';
   document.getElementById('pm-tinkercad-url').value = projDraft.tinkercadUrl || '';
+  document.getElementById('pm-unit-cost').value     = projDraft.unitCost     == null ? '' : projDraft.unitCost;
+  document.getElementById('pm-sale-price').value    = projDraft.salePrice    == null ? '' : projDraft.salePrice;
+  document.getElementById('pm-shipping-cost').value = projDraft.shippingCost == null ? '' : projDraft.shippingCost;
   document.getElementById('pm-picker-input').value = '';
   const urlEl = document.getElementById('pm-thumb-url'); if (urlEl) urlEl.value = '';
   document.getElementById('pm-del-btn').style.display  = id ? 'inline-flex' : 'none';
@@ -3897,6 +3963,7 @@ function openProject(id) {
   document.getElementById('pm-bambu-btn').style.display = (id && projDraft.fileUrl) ? 'inline-flex' : 'none';
   pmSetStatus(null);
   pmRenderPrinted();
+  pmRenderProfit();
   pmRenderThumb();
   pmRenderFile();
   pmRenderFilamentList();
@@ -3979,6 +4046,29 @@ function pmAdjustPrinted(d) {
   if (!projDraft) return;
   projDraft.printedCount = Math.max(0, ((projDraft.printedCount || 0) | 0) + d);
   pmRenderPrinted();
+}
+
+function pmReadPriceInput(id) {
+  const raw = (document.getElementById(id)?.value || '').trim();
+  if (!raw) return null;
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+function pmRenderProfit() {
+  const valEl = document.getElementById('pm-profit-val');
+  const mEl   = document.getElementById('pm-profit-margin');
+  if (!valEl || !mEl) return;
+  const cost  = pmReadPriceInput('pm-unit-cost');
+  const sale  = pmReadPriceInput('pm-sale-price');
+  const ship  = pmReadPriceInput('pm-shipping-cost');
+  if (sale == null && cost == null && ship == null) {
+    valEl.textContent = '—'; valEl.className = 'pm-profit-val'; mEl.textContent = ''; return;
+  }
+  const profit = (sale || 0) - (cost || 0) - (ship || 0);
+  valEl.textContent = (profit < 0 ? '-$' : '$') + Math.abs(profit).toFixed(2);
+  valEl.className = 'pm-profit-val ' + (profit > 0 ? 'pos' : profit < 0 ? 'neg' : '');
+  mEl.textContent = (sale && sale > 0) ? `(${((profit / sale) * 100).toFixed(1)}% margin)` : '';
 }
 
 function pmRenderThumb() {
@@ -4241,6 +4331,9 @@ async function saveProject() {
   projDraft.notes        = document.getElementById('pm-notes').value.trim();
   projDraft.sourceUrl    = document.getElementById('pm-source-url').value.trim();
   projDraft.tinkercadUrl = document.getElementById('pm-tinkercad-url').value.trim();
+  projDraft.unitCost     = pmReadPriceInput('pm-unit-cost');
+  projDraft.salePrice    = pmReadPriceInput('pm-sale-price');
+  projDraft.shippingCost = pmReadPriceInput('pm-shipping-cost');
 
   const btn = document.getElementById('pm-save-btn');
   btn.disabled = true; btn.style.opacity = '0.6';
@@ -4304,6 +4397,9 @@ async function saveProject() {
       printedCount: Math.max(0, (projDraft.printedCount || 0) | 0),
       sourceUrl:    projDraft.sourceUrl    || '',
       tinkercadUrl: projDraft.tinkercadUrl || '',
+      unitCost:     Number.isFinite(projDraft.unitCost)     ? projDraft.unitCost     : null,
+      salePrice:    Number.isFinite(projDraft.salePrice)    ? projDraft.salePrice    : null,
+      shippingCost: Number.isFinite(projDraft.shippingCost) ? projDraft.shippingCost : null,
       createdAt: projDraft.createdAt || now,
       updatedAt: now,
     };
