@@ -3776,15 +3776,20 @@ function projStockBadge(keys, variant /* 'overlay' | 'pill' */) {
     : `<div class="${cls} ok"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>In stock</div>`;
 }
 
+// Amazon referral fee on sale price (15% is the standard rate for the
+// categories most 3D-printed items fall under: Home/Kitchen, Toys, Handmade).
+const AMAZON_FEE_PCT = 0.15;
+
 function projProfitBadge(p) {
   const sale = Number.isFinite(p.salePrice) ? p.salePrice : null;
   if (sale == null) return '';
   const cost = Number.isFinite(p.unitCost) ? p.unitCost : 0;
   const ship = Number.isFinite(p.shippingCost) ? p.shippingCost : 0;
-  const profit = sale - cost - ship;
+  const fees = sale * AMAZON_FEE_PCT;
+  const profit = sale - cost - ship - fees;
   const cls = profit >= 0 ? 'pos' : 'neg';
   const txt = (profit < 0 ? '-$' : '$') + Math.abs(profit).toFixed(2);
-  return `<div class="proj-profit-badge ${cls}" title="Sale $${sale.toFixed(2)} − cost $${cost.toFixed(2)} − shipping $${ship.toFixed(2)}">${txt}</div>`;
+  return `<div class="proj-profit-badge ${cls}" title="Sale $${sale.toFixed(2)} − cost $${cost.toFixed(2)} − shipping $${ship.toFixed(2)} − $${fees.toFixed(2)} Amazon fee (~15%)">${txt}</div>`;
 }
 
 function projLinksHtml(p) {
@@ -4075,10 +4080,16 @@ function pmRenderProfit() {
   if (sale == null && cost == null && ship == null) {
     valEl.textContent = '—'; valEl.className = 'pm-profit-val'; mEl.textContent = ''; return;
   }
-  const profit = (sale || 0) - (cost || 0) - (ship || 0);
+  const fees   = (sale || 0) * AMAZON_FEE_PCT;
+  const profit = (sale || 0) - (cost || 0) - (ship || 0) - fees;
   valEl.textContent = (profit < 0 ? '-$' : '$') + Math.abs(profit).toFixed(2);
   valEl.className = 'pm-profit-val ' + (profit > 0 ? 'pos' : profit < 0 ? 'neg' : '');
-  mEl.textContent = (sale && sale > 0) ? `(${((profit / sale) * 100).toFixed(1)}% margin)` : '';
+  if (sale && sale > 0) {
+    const margin = ((profit / sale) * 100).toFixed(1);
+    mEl.textContent = `(${margin}% margin · $${fees.toFixed(2)} Amazon fee ~15%)`;
+  } else {
+    mEl.textContent = '';
+  }
 }
 
 function pmRenderThumb() {
