@@ -1272,8 +1272,19 @@
           </div>
           <select class="filter-sel" id="pcat-cat" onchange="renderPartsCatalog()"><option value="">All categories</option></select>
           <select class="filter-sel" id="pcat-printer" onchange="renderPartsCatalog()"><option value="">All printers</option></select>
+          <div class="proj-view-toggle" role="tablist" aria-label="View mode">
+            <button type="button" id="pcv-grid" onclick="setPartsCatView('grid')" aria-label="Grid view">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Grid
+            </button>
+            <button type="button" id="pcv-list" onclick="setPartsCatView('list')" aria-label="List view">
+              <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              List
+            </button>
+          </div>
         </div>
-        <div class="table-wrap">
+        <div id="pcat-grid" class="parts-grid" style="display:none"></div>
+        <div id="pcat-table-wrap" class="table-wrap">
           <table>
             <thead><tr>
               <th>Name</th>
@@ -4756,6 +4767,19 @@ function openInBambuStudio() {
 // ════════════════════════════════════════════════
 let partEditKey = null;
 let peDraft = null; // { partKey, name, partNumber, category, printers[], upcs[], count, reorderUrl, notes }
+let partsCatView = (localStorage.getItem('fv-parts-cat-view') === 'list') ? 'list' : 'grid';
+
+function setPartsCatView(mode) {
+  partsCatView = (mode === 'list') ? 'list' : 'grid';
+  localStorage.setItem('fv-parts-cat-view', partsCatView);
+  const grid = document.getElementById('pcat-grid');
+  const tbl  = document.getElementById('pcat-table-wrap');
+  if (grid) grid.style.display = partsCatView === 'grid' ? '' : 'none';
+  if (tbl)  tbl.style.display  = partsCatView === 'list' ? '' : 'none';
+  document.getElementById('pcv-grid')?.classList.toggle('active', partsCatView === 'grid');
+  document.getElementById('pcv-list')?.classList.toggle('active', partsCatView === 'list');
+  renderPartsCatalog();
+}
 
 function pePopulateCategories() {
   const sel = document.getElementById('pe-category');
@@ -5035,6 +5059,14 @@ function updatePartsBadge() {
 
 function renderPartsCatalog() {
   pePopulateCategories();
+  // keep toggle buttons synced
+  document.getElementById('pcv-grid')?.classList.toggle('active', partsCatView === 'grid');
+  document.getElementById('pcv-list')?.classList.toggle('active', partsCatView === 'list');
+  const gridWrap = document.getElementById('pcat-grid');
+  const tblWrap  = document.getElementById('pcat-table-wrap');
+  if (gridWrap) gridWrap.style.display = partsCatView === 'grid' ? '' : 'none';
+  if (tblWrap)  tblWrap.style.display  = partsCatView === 'list' ? '' : 'none';
+
   const tb = document.getElementById('pcat-tbody');
   const sub = document.getElementById('pcat-sub');
   if (!tb) return;
@@ -5055,14 +5087,18 @@ function renderPartsCatalog() {
     : 'Printer spare parts, nozzles, fans, hotends…';
 
   if (!totalCat) {
-    tb.innerHTML = `<tr><td colspan="7"><div class="empty">
+    const emptyAll = `<div class="empty">
       <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l3 3a1 1 0 001.4 0l9-9a1 1 0 000-1.4l-3-3z"/><path d="M11 7l3 3"/></svg></div>
       <h3>No parts yet</h3><p>Click <strong>Add Part</strong> above, or scan a barcode and save it as a part from Unmatched Scans.</p>
-    </div></td></tr>`;
+    </div>`;
+    tb.innerHTML = `<tr><td colspan="7">${emptyAll}</td></tr>`;
+    if (gridWrap) gridWrap.innerHTML = `<div style="grid-column:1/-1">${emptyAll}</div>`;
     return;
   }
   if (!parts.length) {
-    tb.innerHTML = `<tr><td colspan="7"><div class="empty"><h3>No results</h3><p>Try clearing filters or search.</p></div></td></tr>`;
+    const emptyNone = `<div class="empty"><h3>No results</h3><p>Try clearing filters or search.</p></div>`;
+    tb.innerHTML = `<tr><td colspan="7">${emptyNone}</td></tr>`;
+    if (gridWrap) gridWrap.innerHTML = `<div style="grid-column:1/-1">${emptyNone}</div>`;
     return;
   }
 
@@ -5085,6 +5121,33 @@ function renderPartsCatalog() {
       <td><button class="btn btn-g btn-sm" onclick="openPartEdit('${p.partKey}')">Edit</button></td>
     </tr>`;
   }).join('');
+
+  if (gridWrap) {
+    gridWrap.innerHTML = parts.map(p => {
+      const count = partsInventory[p.partKey]?.count || 0;
+      const countCls = count === 0 ? 'oos' : (count <= 2 ? '' : 'ok');
+      const printers = (p.printers || []).slice(0, 4).map(m => `<span class="part-chip printer">${escapeHtml(m)}</span>`).join('');
+      const photo = p.photo ? `<img class="part-thumb lg" src="${p.photo}" alt="" onclick="openPartEdit('${p.partKey}')" style="cursor:pointer;">` : '';
+      const reorder = p.reorderUrl
+        ? `<a class="part-reorder-link" href="${escapeHtml(p.reorderUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open reorder link"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>reorder</a>`
+        : '';
+      return `<div class="part-card">
+        ${photo}
+        <div class="part-card-head">
+          <div style="min-width:0;flex:1;">
+            <div class="part-card-name" onclick="openPartEdit('${p.partKey}')">${escapeHtml(p.name)}</div>
+            ${p.partNumber ? `<div class="part-card-sku">${escapeHtml(p.partNumber)}</div>` : ''}
+          </div>
+          <span class="part-chip cat">${escapeHtml(p.category || '—')}</span>
+        </div>
+        <div class="part-card-meta">${printers}</div>
+        <div class="part-card-foot">
+          <span class="part-count-pill ${countCls}">${count} in stock</span>
+          ${reorder}
+        </div>
+      </div>`;
+    }).join('');
+  }
 }
 
 function renderPartsInventory() {
