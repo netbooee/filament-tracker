@@ -507,6 +507,18 @@
   .part-reorder-link:hover{color:var(--teal);}
   .part-reorder-link svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;}
 
+  /* Part photo */
+  .part-thumb{width:40px;height:40px;object-fit:cover;border-radius:6px;background:var(--surface2);border:1px solid var(--border);flex-shrink:0;}
+  .part-thumb.lg{width:100%;height:120px;border-radius:8px;margin-bottom:9px;}
+  .part-name-wrap{display:flex;align-items:center;gap:10px;}
+  .pe-photo-zone{position:relative;border:1.5px dashed var(--border2);border-radius:10px;background:var(--surface2);min-height:140px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;overflow:hidden;transition:border-color .12s,background .12s;}
+  .pe-photo-zone:hover,.pe-photo-zone.focus{border-color:var(--teal);background:var(--teal-light);}
+  .pe-photo-zone .pe-photo-hint{text-align:center;color:var(--text4);font-size:12px;padding:12px;}
+  .pe-photo-zone .pe-photo-hint strong{color:var(--text3);display:block;margin-bottom:4px;font-size:13px;font-weight:600;}
+  .pe-photo-zone img{max-width:100%;max-height:220px;object-fit:contain;display:block;}
+  .pe-photo-remove{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .pe-photo-remove:hover{background:var(--red);}
+
   /* Part edit modal — printer multiselect */
   .pe-printer-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
   .pe-printer-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;cursor:pointer;user-select:none;transition:all .12s;}
@@ -1815,6 +1827,16 @@
     <div class="modal-title" id="pe-title">New part</div>
     <div class="modal-sub" id="pe-sub">Bambu printer spare part or accessory</div>
     <div class="pm-body">
+      <label class="f-label">Photo</label>
+      <div class="pe-photo-zone" id="pe-photo-zone" tabindex="0" onclick="pePhotoPick()" onpaste="pePhotoPaste(event)"
+           ondragover="event.preventDefault();this.classList.add('focus');"
+           ondragleave="this.classList.remove('focus');"
+           ondrop="pePhotoDrop(event)"
+           onfocus="this.classList.add('focus')" onblur="this.classList.remove('focus')">
+        <div class="pe-photo-hint" id="pe-photo-hint"><strong>Paste a photo</strong>Copy from the product page, then click here and ⌘V<br>— or click to upload a file</div>
+        <input type="file" id="pe-photo-file" accept="image/*" style="display:none" onchange="pePhotoFile(event)">
+      </div>
+
       <label class="f-label" for="pe-name">Name</label>
       <input class="f-input" id="pe-name" placeholder="e.g. P1S Hotend Assembly 0.4mm">
 
@@ -4765,6 +4787,7 @@ function openPartEdit(partKey, prefill /* { upc } */) {
         upcs: [...(existing.upcs || [])],
         reorderUrl: existing.reorderUrl || '',
         notes: existing.notes || '',
+        photo: existing.photo || '',
         count: invCount,
         createdAt: existing.createdAt,
       }
@@ -4772,7 +4795,7 @@ function openPartEdit(partKey, prefill /* { upc } */) {
         partKey: newPartKey(),
         name: '', partNumber: '', category: PART_CATEGORIES[0],
         printers: [], upcs: prefill?.upc ? [prefill.upc] : [],
-        reorderUrl: '', notes: '', count: prefill?.upc ? 1 : 0,
+        reorderUrl: '', notes: '', photo: '', count: prefill?.upc ? 1 : 0,
       };
   document.getElementById('pe-title').textContent = existing ? 'Edit part' : 'New part';
   document.getElementById('pe-sub').textContent   = existing ? 'Update fields, UPCs, or stock count.' : 'Bambu printer spare part or accessory';
@@ -4786,8 +4809,89 @@ function openPartEdit(partKey, prefill /* { upc } */) {
   document.getElementById('pe-del-btn').style.display = existing ? 'inline-flex' : 'none';
   peRenderPrinters();
   peRenderUpcs();
+  peRenderPhoto();
   document.getElementById('ov-part').classList.add('open');
-  setTimeout(() => document.getElementById('pe-name').focus(), 50);
+  // Focus the paste zone first so Cmd-V on open goes straight into it
+  setTimeout(() => document.getElementById('pe-photo-zone').focus(), 50);
+}
+
+function peRenderPhoto() {
+  const zone = document.getElementById('pe-photo-zone');
+  if (!zone) return;
+  if (peDraft?.photo) {
+    zone.innerHTML = `
+      <img src="${peDraft.photo}" alt="Part photo">
+      <button type="button" class="pe-photo-remove" onclick="event.stopPropagation();pePhotoRemove()" title="Remove photo">×</button>
+      <input type="file" id="pe-photo-file" accept="image/*" style="display:none" onchange="pePhotoFile(event)">
+    `;
+  } else {
+    zone.innerHTML = `
+      <div class="pe-photo-hint"><strong>Paste a photo</strong>Copy from the product page, then click here and ⌘V<br>— or click to upload a file</div>
+      <input type="file" id="pe-photo-file" accept="image/*" style="display:none" onchange="pePhotoFile(event)">
+    `;
+  }
+}
+
+function pePhotoPick() { document.getElementById('pe-photo-file')?.click(); }
+
+function pePhotoPaste(ev) {
+  const items = ev.clipboardData?.items || [];
+  for (const it of items) {
+    if (it.type?.startsWith('image/')) {
+      ev.preventDefault();
+      const file = it.getAsFile();
+      if (file) peIngestImage(file);
+      return;
+    }
+  }
+}
+
+function pePhotoDrop(ev) {
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('focus');
+  const file = ev.dataTransfer?.files?.[0];
+  if (file && file.type.startsWith('image/')) peIngestImage(file);
+}
+
+function pePhotoFile(ev) {
+  const file = ev.target.files?.[0];
+  if (file) peIngestImage(file);
+  ev.target.value = '';
+}
+
+function pePhotoRemove() {
+  if (!peDraft) return;
+  peDraft.photo = '';
+  peRenderPhoto();
+}
+
+function peIngestImage(file) {
+  if (!peDraft) return;
+  const MAX = 600; // max dimension — keeps blob small
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > MAX || height > MAX) {
+        const s = Math.min(MAX / width, MAX / height);
+        width = Math.round(width * s);
+        height = Math.round(height * s);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      peDraft.photo = canvas.toDataURL('image/jpeg', 0.82);
+      peRenderPhoto();
+      toast('Photo added');
+    };
+    img.onerror = () => toast('Could not read that image');
+    img.src = e.target.result;
+  };
+  reader.onerror = () => toast('Could not read that file');
+  reader.readAsDataURL(file);
 }
 
 function closePartEdit() {
@@ -4863,6 +4967,7 @@ function savePart() {
     upcs:       peDraft.upcs,
     reorderUrl: peDraft.reorderUrl,
     notes:      peDraft.notes,
+    photo:      peDraft.photo || '',
     createdAt:  peDraft.createdAt || now,
     updatedAt:  now,
   };
@@ -4967,8 +5072,11 @@ function renderPartsCatalog() {
     const upcs = (p.upcs || []).slice(0, 3).map(u => `<span class="upc-pill">${escapeHtml(u)}</span>`).join('');
     const moreUpcs = (p.upcs || []).length > 3 ? `<span style="font-size:10.5px;color:var(--text4);margin-left:4px;">+${p.upcs.length - 3}</span>` : '';
     const countCls = count === 0 ? 'oos' : (count <= 2 ? '' : 'ok');
+    const thumb = p.photo
+      ? `<img class="part-thumb" src="${p.photo}" alt="">`
+      : `<div class="part-thumb" aria-hidden="true"></div>`;
     return `<tr>
-      <td style="font-weight:600;color:var(--ink);cursor:pointer;" onclick="openPartEdit('${p.partKey}')">${escapeHtml(p.name)}${p.notes ? `<div style="font-size:11px;color:var(--text4);font-weight:400;margin-top:2px;">${escapeHtml(p.notes)}</div>` : ''}</td>
+      <td style="font-weight:600;color:var(--ink);cursor:pointer;" onclick="openPartEdit('${p.partKey}')"><div class="part-name-wrap">${thumb}<div>${escapeHtml(p.name)}${p.notes ? `<div style="font-size:11px;color:var(--text4);font-weight:400;margin-top:2px;">${escapeHtml(p.notes)}</div>` : ''}</div></div></td>
       <td><span class="part-chip cat">${escapeHtml(p.category || '—')}</span></td>
       <td><div class="part-chip-row">${printers || '<span style="color:var(--text4);font-size:11px;">—</span>'}</div></td>
       <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);">${escapeHtml(p.partNumber || '—')}</td>
@@ -5015,7 +5123,9 @@ function renderPartsInventory() {
     const reorder = p.reorderUrl
       ? `<a class="part-reorder-link" href="${escapeHtml(p.reorderUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open reorder link"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>reorder</a>`
       : '';
+    const photo = p.photo ? `<img class="part-thumb lg" src="${p.photo}" alt="" onclick="openPartEdit('${p.partKey}')" style="cursor:pointer;">` : '';
     return `<div class="part-card">
+      ${photo}
       <div class="part-card-head">
         <div style="min-width:0;flex:1;">
           <div class="part-card-name" onclick="openPartEdit('${p.partKey}')">${escapeHtml(p.name)}</div>
