@@ -486,6 +486,37 @@
   .proj-profit-badge.pos{background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-border);}
   .proj-profit-badge.neg{background:var(--red-light);color:var(--red);border:1px solid var(--red-border);}
 
+  /* Printer parts */
+  .part-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.005em;}
+  .part-chip.cat{background:var(--teal-light);color:var(--teal);border-color:var(--teal-border);}
+  .part-chip.printer{background:var(--amber-light);color:var(--amber);border-color:var(--amber-border);font-family:'IBM Plex Mono',monospace;font-size:10.5px;}
+  .part-chip-row{display:flex;flex-wrap:wrap;gap:4px;}
+  .parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .part-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:9px;transition:border-color .12s,box-shadow .12s;}
+  .part-card:hover{border-color:var(--border2);box-shadow:var(--shadow-md);}
+  .part-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .part-card-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:14px;color:var(--ink);letter-spacing:-.005em;line-height:1.3;cursor:pointer;flex:1;min-width:0;}
+  .part-card-name:hover{color:var(--teal);}
+  .part-card-sku{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text4);margin-top:2px;}
+  .part-card-meta{display:flex;flex-wrap:wrap;gap:4px;min-height:22px;}
+  .part-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding-top:9px;border-top:1px solid var(--border);}
+  .part-count-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text3);border:1px solid var(--border);}
+  .part-count-pill.ok{background:var(--teal-light);color:var(--teal);border-color:var(--teal-border);}
+  .part-count-pill.oos{background:var(--red-light);color:var(--red);border-color:var(--red-border);}
+  .part-reorder-link{color:var(--text4);display:inline-flex;align-items:center;gap:3px;font-size:11px;text-decoration:none;}
+  .part-reorder-link:hover{color:var(--teal);}
+  .part-reorder-link svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;}
+
+  /* Part edit modal — printer multiselect */
+  .pe-printer-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .pe-printer-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;cursor:pointer;user-select:none;transition:all .12s;}
+  .pe-printer-chip:hover{border-color:var(--teal-mid);color:var(--teal);}
+  .pe-printer-chip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .pe-upc-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:24px;}
+  .pe-upc-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text2);}
+  .pe-upc-pill button{border:none;background:none;color:var(--text4);cursor:pointer;padding:0;font-size:14px;line-height:1;}
+  .pe-upc-pill button:hover{color:var(--red);}
+
   /* DIVIDER */
   .divider{height:1px;background:var(--border);margin:16px 0;}
 
@@ -734,6 +765,16 @@
         <svg viewBox="0 0 24 24"><path d="M8.56 2.9A7 7 0 1120.54 15"/><path d="M3.34 7a10 10 0 0017.32 10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
         Unmatched Scans
         <span class="nav-badge red" id="um-badge" style="display:none">0</span>
+      </button>
+      <div class="nav-section">Printer Parts</div>
+      <button class="nav-btn" data-view="parts-catalog" onclick="showView('parts-catalog',this)">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l3 3a1 1 0 001.4 0l9-9a1 1 0 000-1.4l-3-3z"/><path d="M11 7l3 3M8.5 2.5c-1 1-1 2.5 0 3.5s2.5 1 3.5 0"/></svg>
+        Parts Catalog
+      </button>
+      <button class="nav-btn" data-view="parts-inventory" onclick="showView('parts-inventory',this)">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+        Parts Inventory
+        <span class="nav-badge" id="parts-badge" style="display:none">0</span>
       </button>
       <button class="nav-btn" onclick="showView('help',this)">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1201,6 +1242,58 @@
           <div><div class="page-title">Unmatched Scans</div><div class="page-sub" id="um-sub">Barcodes from scan files with no catalog match</div></div>
         </div>
         <div id="um-wrap"></div>
+      </div>
+
+      <!-- ════════ PARTS CATALOG ════════ -->
+      <div class="view" id="view-parts-catalog">
+        <div class="page-head">
+          <div><div class="page-title">Parts Catalog</div><div class="page-sub" id="pcat-sub">Printer spare parts, nozzles, fans, hotends…</div></div>
+          <button class="btn btn-p" onclick="openPartEdit(null)">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Part
+          </button>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap" style="flex:1;max-width:420px;">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input class="search-in" id="pcat-search" type="text" placeholder="Search parts by name, part #, UPC…" oninput="renderPartsCatalog()">
+          </div>
+          <select class="filter-sel" id="pcat-cat" onchange="renderPartsCatalog()"><option value="">All categories</option></select>
+          <select class="filter-sel" id="pcat-printer" onchange="renderPartsCatalog()"><option value="">All printers</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Printers</th>
+              <th>Part #</th>
+              <th>UPCs</th>
+              <th>In stock</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="pcat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ════════ PARTS INVENTORY ════════ -->
+      <div class="view" id="view-parts-inventory">
+        <div class="page-head">
+          <div><div class="page-title">Parts Inventory</div><div class="page-sub" id="pinv-sub">—</div></div>
+          <button class="btn btn-p" onclick="openPartEdit(null)">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Part
+          </button>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap" style="flex:1;max-width:420px;">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input class="search-in" id="pinv-search" type="text" placeholder="Search parts…" oninput="renderPartsInventory()">
+          </div>
+          <select class="filter-sel" id="pinv-printer" onchange="renderPartsInventory()"><option value="">All printers</option></select>
+        </div>
+        <div id="pinv-grid" class="parts-grid"></div>
       </div>
 
     </main>
@@ -1716,6 +1809,46 @@
   </div>
 </div>
 
+<!-- ══ MODAL: Part Edit ══ -->
+<div class="overlay" id="ov-part">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="pe-title">New part</div>
+    <div class="modal-sub" id="pe-sub">Bambu printer spare part or accessory</div>
+    <div class="pm-body">
+      <label class="f-label" for="pe-name">Name</label>
+      <input class="f-input" id="pe-name" placeholder="e.g. P1S Hotend Assembly 0.4mm">
+
+      <div class="f-2" style="margin-bottom:0;">
+        <div><label class="f-label" for="pe-partnum">Part # / SKU</label><input class="f-input" id="pe-partnum" placeholder="e.g. FAH002"></div>
+        <div><label class="f-label" for="pe-category">Category</label><select class="f-input" id="pe-category"></select></div>
+      </div>
+
+      <label class="f-label">Compatible printers</label>
+      <div class="pe-printer-chips" id="pe-printer-chips"></div>
+
+      <label class="f-label">UPCs / barcodes</label>
+      <div class="pe-upc-list" id="pe-upc-list"></div>
+      <div class="upc-add-row" style="margin-bottom:12px;">
+        <input class="upc-add-input" id="pe-upc-add" placeholder="Add UPC…" onkeydown="if(event.key==='Enter'){event.preventDefault();peAddUpc();}">
+        <button class="btn btn-t btn-sm" onclick="peAddUpc()">Add</button>
+      </div>
+
+      <div class="f-2" style="margin-bottom:0;">
+        <div><label class="f-label" for="pe-count">Quantity in stock</label><input class="f-input" type="number" id="pe-count" min="0" value="0"></div>
+        <div><label class="f-label" for="pe-reorder">Reorder link (optional)</label><input class="f-input" type="url" id="pe-reorder" placeholder="https://… Amazon, Bambu Store, etc."></div>
+      </div>
+
+      <label class="f-label" for="pe-notes">Notes</label>
+      <input class="f-input" id="pe-notes" placeholder="Any notes to remember">
+    </div>
+    <div class="modal-foot" style="margin-top:14px;">
+      <button class="btn btn-g btn-sm" onclick="closePartEdit()">Cancel</button>
+      <button class="btn btn-d btn-sm" id="pe-del-btn" onclick="deletePart()" style="display:none">Delete</button>
+      <button class="btn btn-p btn-sm" onclick="savePart()">Save</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1747,6 +1880,14 @@ let inventory = {};
 let upcIndex  = {};   // upc -> filamentKey
 let unmatched = [];
 let projects  = {};   // projectId -> { id, name, notes, thumbUrl, fileUrl, fileName, fileSize, filamentKeys[], tags[], createdAt, updatedAt }
+
+// Printer parts (separate from filaments — Bambu spare parts, nozzles, fans, etc.)
+let partsCatalog   = {};  // partKey -> { partKey, name, partNumber, category, printers[], upcs[], reorderUrl, notes, createdAt, updatedAt }
+let partsInventory = {};  // partKey -> { partKey, name, partNumber, category, printers[], upcs[], reorderUrl, notes, count, updatedAt }
+let partUpcIndex   = {};  // upc -> partKey
+const PART_CATEGORIES = ['Nozzle','Hotend','Build Plate','Fan','Belt','Cable','Sensor','Spool Holder','Cutter','Screw/Bolt','Lubricant','Other'];
+const PRINTER_MODELS  = ['A1 Mini','A1','P1P','P1S','X1C','X1E','H2D'];
+
 let saveTimer = null;
 
 // ──────────────────────────────────────────────
@@ -2126,15 +2267,52 @@ async function pullFromCloud() {
 }
 
 function applyData(d) {
-  catalog   = d?.catalog   || {};
-  inventory = d?.inventory || {};
-  upcIndex  = d?.upcIndex  || {};
-  unmatched = Array.isArray(d?.unmatched) ? d.unmatched : [];
-  projects  = (d?.projects && typeof d.projects === 'object') ? d.projects : {};
+  catalog        = d?.catalog        || {};
+  inventory      = d?.inventory      || {};
+  upcIndex       = d?.upcIndex       || {};
+  unmatched      = Array.isArray(d?.unmatched) ? d.unmatched : [];
+  projects       = (d?.projects       && typeof d.projects       === 'object') ? d.projects       : {};
+  partsCatalog   = (d?.partsCatalog   && typeof d.partsCatalog   === 'object') ? d.partsCatalog   : {};
+  partsInventory = (d?.partsInventory && typeof d.partsInventory === 'object') ? d.partsInventory : {};
   if (d) migrateOldData(d);
   rebuildUpcIndex();
+  rebuildPartUpcIndex();
   renderInv(); renderCatalog(); renderOrphans(); renderUnmatched(); renderProjects();
+  renderPartsCatalog(); renderPartsInventory();
   updateStats(); updateBadge();
+}
+
+function newPartKey() { return 'pt_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function rebuildPartUpcIndex() {
+  partUpcIndex = {};
+  Object.values(partsCatalog).forEach(p => {
+    (p.upcs || []).forEach(upc => { partUpcIndex[upc] = p.partKey; });
+  });
+}
+
+// Per-id merge for parts catalog + inventory (same pattern as mergeProjects).
+function mergeParts(incCatalog, incInventory) {
+  let delta = 0;
+  if (incCatalog && typeof incCatalog === 'object') {
+    for (const [k, remote] of Object.entries(incCatalog)) {
+      if (!remote || typeof remote !== 'object') continue;
+      const local = partsCatalog[k];
+      const ru = remote.updatedAt || remote.createdAt || '';
+      const lu = local?.updatedAt || local?.createdAt || '';
+      if (!local || ru > lu) { partsCatalog[k] = remote; delta++; }
+    }
+  }
+  if (incInventory && typeof incInventory === 'object') {
+    for (const [k, remote] of Object.entries(incInventory)) {
+      if (!remote || typeof remote !== 'object') continue;
+      const local = partsInventory[k];
+      const ru = remote.updatedAt || '';
+      const lu = local?.updatedAt || '';
+      if (!local || ru > lu) { partsInventory[k] = remote; delta++; }
+    }
+  }
+  return delta;
 }
 
 let signInDone = false;
@@ -2175,23 +2353,24 @@ async function onSignedIn(user) {
       // Preserve any local projects that weren't in the cloud yet (first-sync edge case)
       mergeProjects(localProjSnapshot);
       renderProjects();
-      saveUserLocal({ catalog, inventory, upcIndex, unmatched, projects });
+      saveUserLocal({ catalog, inventory, upcIndex, unmatched, projects, partsCatalog, partsInventory });
     } else if (localCount > 0 && cloudCount === 0) {
       vlogAdd('Pushing local data to cloud');
-      syncToCloud({ catalog, inventory, upcIndex, unmatched, projects });
+      syncToCloud({ catalog, inventory, upcIndex, unmatched, projects, partsCatalog, partsInventory });
     } else if (cloudCount === 0 && localCount === 0) {
       document.getElementById('inv-sub').textContent = 'No data yet — import your catalog to get started';
     } else {
-      // Catalog sizes are equal (or local has more) — but projects may still differ,
-      // because adding a project doesn't change the catalog count. Merge projects
-      // both ways so devices converge on the latest per-id updatedAt.
-      const delta = mergeProjects(cloud?.projects);
+      // Catalog sizes are equal (or local has more) — but projects and parts
+      // may still differ, since neither changes the filament-catalog count.
+      // Merge both per-id so devices converge on the latest updatedAt.
+      let delta = mergeProjects(cloud?.projects);
+      delta += mergeParts(cloud?.partsCatalog, cloud?.partsInventory);
       if (delta > 0) {
-        vlogAdd(`PROJ merged ${delta} from cloud`);
-        renderProjects();
-        saveUserLocal({ catalog, inventory, upcIndex, unmatched, projects });
-        // Also push back so cloud has the union (handles the other device's local-only projects)
-        syncToCloud({ catalog, inventory, upcIndex, unmatched, projects });
+        vlogAdd(`Merged ${delta} items from cloud (projects + parts)`);
+        rebuildPartUpcIndex();
+        renderProjects(); renderPartsCatalog(); renderPartsInventory();
+        saveUserLocal({ catalog, inventory, upcIndex, unmatched, projects, partsCatalog, partsInventory });
+        syncToCloud({ catalog, inventory, upcIndex, unmatched, projects, partsCatalog, partsInventory });
       }
     }
   }).catch(e => {
@@ -2546,7 +2725,7 @@ function sched() {
   pip.className = 'save-pip saving'; txt.textContent = 'Saving…';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const d = { catalog, inventory, upcIndex, unmatched, projects };
+    const d = { catalog, inventory, upcIndex, unmatched, projects, partsCatalog, partsInventory };
     // Save to localStorage immediately — instant, always works
     saveUserLocal(d);
     pip.style.background = '';
@@ -2572,6 +2751,8 @@ function showView(n, el) {
   if (n === 'lowstock')  renderLowStock();
   if (n === 'colorgrid') renderColorGrid();
   if (n === 'projects')  renderProjects();
+  if (n === 'parts-catalog')   renderPartsCatalog();
+  if (n === 'parts-inventory') renderPartsInventory();
   closeSidebarOnMobile();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2763,23 +2944,33 @@ function csvLine(l) {
 function processScans(text) {
   // Guard: ensure upcIndex is in sync with catalog before matching
   if (Object.keys(upcIndex).length === 0 && Object.keys(catalog).length > 0) rebuildUpcIndex();
+  if (Object.keys(partUpcIndex).length === 0 && Object.keys(partsCatalog).length > 0) rebuildPartUpcIndex();
   const lines = text.trim().replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-  let matched = 0;
+  let matched = 0, partMatched = 0;
   const um = {};
 
   lines.forEach(l => {
     const upc = l.trim().replace(/\D/g, ''); if (!upc) return;
-    const key = upcIndex[upc];
-    if (key && catalog[key]) {
+    const fKey = upcIndex[upc];
+    const pKey = partUpcIndex[upc];
+    if (fKey && catalog[fKey]) {
       // Pool into filament identity
-      if (!inventory[key]) {
-        inventory[key] = { ...catalog[key], upcs: [upc], count: 0, location: '' };
-        inventory[key].essential = catalog[key].essential || false;
-      } else if (!inventory[key].upcs.includes(upc)) {
-        inventory[key].upcs.push(upc);
+      if (!inventory[fKey]) {
+        inventory[fKey] = { ...catalog[fKey], upcs: [upc], count: 0 };
+        inventory[fKey].essential = catalog[fKey].essential || false;
+      } else if (!inventory[fKey].upcs.includes(upc)) {
+        inventory[fKey].upcs.push(upc);
       }
-      inventory[key].count++;
+      inventory[fKey].count++;
       matched++;
+    } else if (pKey && partsCatalog[pKey]) {
+      const now = new Date().toISOString();
+      if (!partsInventory[pKey]) {
+        partsInventory[pKey] = { ...partsCatalog[pKey], count: 0, updatedAt: now };
+      }
+      partsInventory[pKey].count++;
+      partsInventory[pKey].updatedAt = now;
+      partMatched++;
     } else {
       um[upc] = (um[upc] || 0) + 1;
     }
@@ -2787,9 +2978,14 @@ function processScans(text) {
 
   const umCnt = Object.keys(um).length;
   unmatched = [...unmatched.filter(u => !um[u.upc]), ...Object.entries(um).map(([upc, count]) => ({ upc, count }))];
-  const total = matched + Object.values(um).reduce((s, v) => s + v, 0);
-  setRes('r-scan', 'ok', `✓ ${total} codes: ${matched} matched, ${umCnt} unmatched`);
-  updateBadge(); updateStats(); renderInv(); sched();
+  const total = matched + partMatched + Object.values(um).reduce((s, v) => s + v, 0);
+  const matchStr = partMatched > 0
+    ? `${matched} filament, ${partMatched} part, ${umCnt} unmatched`
+    : `${matched} matched, ${umCnt} unmatched`;
+  setRes('r-scan', 'ok', `✓ ${total} codes: ${matchStr}`);
+  updateBadge(); updateStats(); renderInv();
+  if (partMatched > 0) { renderPartsCatalog(); renderPartsInventory(); updatePartsBadge(); }
+  sched();
 }
 
 // ════════════════════════════════════════════════
@@ -3493,6 +3689,7 @@ function updateStats() {
   document.getElementById('ls-sub').textContent     = `${low} filament${low !== 1 ? 's' : ''} with only 1 spool remaining`;
   const lsBadge = document.getElementById('ls-badge');
   if (lsBadge) { lsBadge.textContent = low; lsBadge.style.display = low > 0 ? 'inline' : 'none'; }
+  updatePartsBadge();
 }
 
 function updateBadge() {
@@ -4533,6 +4730,313 @@ function openInBambuStudio() {
 }
 
 // ════════════════════════════════════════════════
+// PRINTER PARTS
+// ════════════════════════════════════════════════
+let partEditKey = null;
+let peDraft = null; // { partKey, name, partNumber, category, printers[], upcs[], count, reorderUrl, notes }
+
+function pePopulateCategories() {
+  const sel = document.getElementById('pe-category');
+  if (!sel) return;
+  sel.innerHTML = PART_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  const pcatSel = document.getElementById('pcat-cat');
+  if (pcatSel && pcatSel.options.length <= 1) {
+    pcatSel.innerHTML = '<option value="">All categories</option>' + PART_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  }
+  const printerOpts = '<option value="">All printers</option>' + PRINTER_MODELS.map(p => `<option value="${p}">${p}</option>`).join('');
+  const pcp = document.getElementById('pcat-printer');
+  const pip = document.getElementById('pinv-printer');
+  if (pcp && pcp.options.length <= 1) pcp.innerHTML = printerOpts;
+  if (pip && pip.options.length <= 1) pip.innerHTML = printerOpts;
+}
+
+function openPartEdit(partKey, prefill /* { upc } */) {
+  pePopulateCategories();
+  partEditKey = partKey;
+  const existing = partKey ? (partsCatalog[partKey] || null) : null;
+  const invCount = partKey ? (partsInventory[partKey]?.count || 0) : 0;
+  peDraft = existing
+    ? {
+        partKey: existing.partKey,
+        name: existing.name || '',
+        partNumber: existing.partNumber || '',
+        category: existing.category || PART_CATEGORIES[0],
+        printers: [...(existing.printers || [])],
+        upcs: [...(existing.upcs || [])],
+        reorderUrl: existing.reorderUrl || '',
+        notes: existing.notes || '',
+        count: invCount,
+        createdAt: existing.createdAt,
+      }
+    : {
+        partKey: newPartKey(),
+        name: '', partNumber: '', category: PART_CATEGORIES[0],
+        printers: [], upcs: prefill?.upc ? [prefill.upc] : [],
+        reorderUrl: '', notes: '', count: prefill?.upc ? 1 : 0,
+      };
+  document.getElementById('pe-title').textContent = existing ? 'Edit part' : 'New part';
+  document.getElementById('pe-sub').textContent   = existing ? 'Update fields, UPCs, or stock count.' : 'Bambu printer spare part or accessory';
+  document.getElementById('pe-name').value       = peDraft.name;
+  document.getElementById('pe-partnum').value    = peDraft.partNumber;
+  document.getElementById('pe-category').value   = peDraft.category;
+  document.getElementById('pe-reorder').value    = peDraft.reorderUrl;
+  document.getElementById('pe-notes').value      = peDraft.notes;
+  document.getElementById('pe-count').value      = peDraft.count;
+  document.getElementById('pe-upc-add').value    = '';
+  document.getElementById('pe-del-btn').style.display = existing ? 'inline-flex' : 'none';
+  peRenderPrinters();
+  peRenderUpcs();
+  document.getElementById('ov-part').classList.add('open');
+  setTimeout(() => document.getElementById('pe-name').focus(), 50);
+}
+
+function closePartEdit() {
+  document.getElementById('ov-part').classList.remove('open');
+  partEditKey = null; peDraft = null;
+}
+
+function peRenderPrinters() {
+  const host = document.getElementById('pe-printer-chips');
+  host.innerHTML = PRINTER_MODELS.map(m => {
+    const on = peDraft.printers.includes(m);
+    return `<button class="pe-printer-chip ${on ? 'on' : ''}" type="button" onclick="peTogglePrinter('${m}')">${m}</button>`;
+  }).join('');
+}
+
+function peTogglePrinter(m) {
+  if (!peDraft) return;
+  const i = peDraft.printers.indexOf(m);
+  if (i >= 0) peDraft.printers.splice(i, 1); else peDraft.printers.push(m);
+  peRenderPrinters();
+}
+
+function peRenderUpcs() {
+  const host = document.getElementById('pe-upc-list');
+  if (!peDraft.upcs.length) {
+    host.innerHTML = `<span style="font-size:11.5px;color:var(--text4);">No UPCs yet — add one below or scan to link later.</span>`;
+    return;
+  }
+  host.innerHTML = peDraft.upcs.map(u =>
+    `<span class="pe-upc-pill">${escapeHtml(u)}<button type="button" onclick="peRemoveUpc('${u}')" aria-label="Remove">×</button></span>`
+  ).join('');
+}
+
+function peAddUpc() {
+  if (!peDraft) return;
+  const input = document.getElementById('pe-upc-add');
+  const upc = input.value.trim().replace(/\D/g, '');
+  if (!upc) return;
+  // Reject if this UPC already belongs to a filament or a DIFFERENT part
+  const owner = upcIndex[upc];
+  if (owner && catalog[owner]) { toast(`UPC already linked to filament "${catalog[owner].name}"`); return; }
+  const partOwner = partUpcIndex[upc];
+  if (partOwner && partOwner !== peDraft.partKey) { toast(`UPC already linked to part "${partsCatalog[partOwner]?.name || partOwner}"`); return; }
+  if (!peDraft.upcs.includes(upc)) peDraft.upcs.push(upc);
+  input.value = '';
+  peRenderUpcs();
+}
+
+function peRemoveUpc(upc) {
+  if (!peDraft) return;
+  peDraft.upcs = peDraft.upcs.filter(u => u !== upc);
+  peRenderUpcs();
+}
+
+function savePart() {
+  if (!peDraft) return;
+  const name = document.getElementById('pe-name').value.trim();
+  if (!name) { toast('Give the part a name'); document.getElementById('pe-name').focus(); return; }
+  peDraft.name       = name;
+  peDraft.partNumber = document.getElementById('pe-partnum').value.trim();
+  peDraft.category   = document.getElementById('pe-category').value || PART_CATEGORIES[0];
+  peDraft.reorderUrl = document.getElementById('pe-reorder').value.trim();
+  peDraft.notes      = document.getElementById('pe-notes').value.trim();
+  peDraft.count      = Math.max(0, parseInt(document.getElementById('pe-count').value, 10) || 0);
+
+  const now = new Date().toISOString();
+  partsCatalog[peDraft.partKey] = {
+    partKey:    peDraft.partKey,
+    name:       peDraft.name,
+    partNumber: peDraft.partNumber,
+    category:   peDraft.category,
+    printers:   peDraft.printers,
+    upcs:       peDraft.upcs,
+    reorderUrl: peDraft.reorderUrl,
+    notes:      peDraft.notes,
+    createdAt:  peDraft.createdAt || now,
+    updatedAt:  now,
+  };
+  if (peDraft.count > 0) {
+    partsInventory[peDraft.partKey] = {
+      ...partsCatalog[peDraft.partKey],
+      count: peDraft.count,
+      updatedAt: now,
+    };
+  } else {
+    delete partsInventory[peDraft.partKey];
+  }
+  rebuildPartUpcIndex();
+  // If there were unmatched scans for these UPCs, clear them.
+  if (peDraft.upcs.length) {
+    const set = new Set(peDraft.upcs);
+    unmatched = unmatched.filter(u => !set.has(u.upc));
+    renderUnmatched();
+    updateBadge();
+  }
+  closePartEdit();
+  renderPartsCatalog();
+  renderPartsInventory();
+  updatePartsBadge();
+  sched();
+  toast(partEditKey ? 'Part saved' : 'Part added');
+}
+
+function deletePart() {
+  if (!peDraft || !partEditKey) return;
+  if (!confirm(`Delete "${peDraft.name || 'this part'}"? Its stock entry is removed too.`)) return;
+  delete partsCatalog[partEditKey];
+  delete partsInventory[partEditKey];
+  rebuildPartUpcIndex();
+  closePartEdit();
+  renderPartsCatalog();
+  renderPartsInventory();
+  updatePartsBadge();
+  sched();
+  toast('Part deleted');
+}
+
+function adjPartCount(key, d) {
+  const now = new Date().toISOString();
+  if (!partsInventory[key]) {
+    if (d <= 0 || !partsCatalog[key]) return;
+    partsInventory[key] = { ...partsCatalog[key], count: 0, updatedAt: now };
+  }
+  partsInventory[key].count = Math.max(0, (partsInventory[key].count || 0) + d);
+  partsInventory[key].updatedAt = now;
+  if (partsInventory[key].count === 0) delete partsInventory[key];
+  renderPartsCatalog();
+  renderPartsInventory();
+  updatePartsBadge();
+  sched();
+}
+
+function updatePartsBadge() {
+  const total = Object.values(partsInventory).reduce((s, p) => s + (p.count || 0), 0);
+  const b = document.getElementById('parts-badge');
+  if (!b) return;
+  b.textContent = total;
+  b.style.display = total > 0 ? 'inline' : 'none';
+}
+
+function renderPartsCatalog() {
+  pePopulateCategories();
+  const tb = document.getElementById('pcat-tbody');
+  const sub = document.getElementById('pcat-sub');
+  if (!tb) return;
+  const q  = (document.getElementById('pcat-search')?.value || '').toLowerCase();
+  const cf = document.getElementById('pcat-cat')?.value || '';
+  const pf = document.getElementById('pcat-printer')?.value || '';
+  const parts = Object.values(partsCatalog).filter(p => {
+    if (cf && p.category !== cf) return false;
+    if (pf && !(p.printers || []).includes(pf)) return false;
+    if (!q) return true;
+    return [p.name, p.partNumber, p.category, (p.printers||[]).join(' '), (p.upcs||[]).join(' '), p.notes]
+      .some(v => (v || '').toLowerCase().includes(q));
+  }).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+  const totalCat = Object.keys(partsCatalog).length;
+  if (sub) sub.textContent = totalCat
+    ? `${totalCat} part${totalCat !== 1 ? 's' : ''} in catalog${q || cf || pf ? ` · ${parts.length} shown` : ''}`
+    : 'Printer spare parts, nozzles, fans, hotends…';
+
+  if (!totalCat) {
+    tb.innerHTML = `<tr><td colspan="7"><div class="empty">
+      <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l3 3a1 1 0 001.4 0l9-9a1 1 0 000-1.4l-3-3z"/><path d="M11 7l3 3"/></svg></div>
+      <h3>No parts yet</h3><p>Click <strong>Add Part</strong> above, or scan a barcode and save it as a part from Unmatched Scans.</p>
+    </div></td></tr>`;
+    return;
+  }
+  if (!parts.length) {
+    tb.innerHTML = `<tr><td colspan="7"><div class="empty"><h3>No results</h3><p>Try clearing filters or search.</p></div></td></tr>`;
+    return;
+  }
+
+  tb.innerHTML = parts.map(p => {
+    const count = partsInventory[p.partKey]?.count || 0;
+    const printers = (p.printers || []).map(m => `<span class="part-chip printer">${escapeHtml(m)}</span>`).join('');
+    const upcs = (p.upcs || []).slice(0, 3).map(u => `<span class="upc-pill">${escapeHtml(u)}</span>`).join('');
+    const moreUpcs = (p.upcs || []).length > 3 ? `<span style="font-size:10.5px;color:var(--text4);margin-left:4px;">+${p.upcs.length - 3}</span>` : '';
+    const countCls = count === 0 ? 'oos' : (count <= 2 ? '' : 'ok');
+    return `<tr>
+      <td style="font-weight:600;color:var(--ink);cursor:pointer;" onclick="openPartEdit('${p.partKey}')">${escapeHtml(p.name)}${p.notes ? `<div style="font-size:11px;color:var(--text4);font-weight:400;margin-top:2px;">${escapeHtml(p.notes)}</div>` : ''}</td>
+      <td><span class="part-chip cat">${escapeHtml(p.category || '—')}</span></td>
+      <td><div class="part-chip-row">${printers || '<span style="color:var(--text4);font-size:11px;">—</span>'}</div></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);">${escapeHtml(p.partNumber || '—')}</td>
+      <td><div class="upc-list">${upcs || '<span style="color:var(--text4);font-size:11px;">—</span>'}${moreUpcs}</div></td>
+      <td><span class="part-count-pill ${countCls}">${count}</span></td>
+      <td><button class="btn btn-g btn-sm" onclick="openPartEdit('${p.partKey}')">Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPartsInventory() {
+  pePopulateCategories();
+  const grid = document.getElementById('pinv-grid');
+  const sub  = document.getElementById('pinv-sub');
+  if (!grid) return;
+  const q  = (document.getElementById('pinv-search')?.value || '').toLowerCase();
+  const pf = document.getElementById('pinv-printer')?.value || '';
+  // Show every catalog part (count 0 included) so you can bump stock from here too.
+  const parts = Object.values(partsCatalog).filter(p => {
+    if (pf && !(p.printers || []).includes(pf)) return false;
+    if (!q) return true;
+    return [p.name, p.partNumber, p.category, (p.printers||[]).join(' '), (p.upcs||[]).join(' ')]
+      .some(v => (v || '').toLowerCase().includes(q));
+  }).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+  const inStock = Object.values(partsInventory).filter(p => (p.count || 0) > 0).length;
+  const totalUnits = Object.values(partsInventory).reduce((s, p) => s + (p.count || 0), 0);
+  if (sub) sub.textContent = parts.length
+    ? `${totalUnits} unit${totalUnits !== 1 ? 's' : ''} across ${inStock} part${inStock !== 1 ? 's' : ''} in stock`
+    : 'No parts yet — add one from the Catalog view.';
+
+  if (!parts.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+      <h3>No parts to show</h3><p>Add parts from the Parts Catalog, or scan a barcode and save it as a part.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = parts.map(p => {
+    const count = partsInventory[p.partKey]?.count || 0;
+    const countCls = count === 0 ? 'oos' : (count <= 2 ? '' : 'ok');
+    const printers = (p.printers || []).slice(0, 4).map(m => `<span class="part-chip printer">${escapeHtml(m)}</span>`).join('');
+    const reorder = p.reorderUrl
+      ? `<a class="part-reorder-link" href="${escapeHtml(p.reorderUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open reorder link"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5"/><path d="M14 10a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5"/></svg>reorder</a>`
+      : '';
+    return `<div class="part-card">
+      <div class="part-card-head">
+        <div style="min-width:0;flex:1;">
+          <div class="part-card-name" onclick="openPartEdit('${p.partKey}')">${escapeHtml(p.name)}</div>
+          ${p.partNumber ? `<div class="part-card-sku">${escapeHtml(p.partNumber)}</div>` : ''}
+        </div>
+        <span class="part-chip cat">${escapeHtml(p.category || '—')}</span>
+      </div>
+      <div class="part-card-meta">${printers}</div>
+      <div class="part-card-foot">
+        <div class="cnt-group">
+          <button class="cnt-btn" type="button" onclick="adjPartCount('${p.partKey}',-1)" aria-label="Decrease">−</button>
+          <span class="cnt-val${count === 0 ? ' zero' : ''}">${count}</span>
+          <button class="cnt-btn" type="button" onclick="adjPartCount('${p.partKey}',1)" aria-label="Increase">+</button>
+        </div>
+        ${reorder}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
 // UNMATCHED
 // ════════════════════════════════════════════════
 function renderUnmatched() {
@@ -4544,8 +5048,9 @@ function renderUnmatched() {
   w.innerHTML = `<div class="um-list">${unmatched.map(({ upc, count }) => `
     <div class="um-row">
       <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink);flex:1;font-weight:500">${upc}</span>
-      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3)">×${count} spool${count > 1 ? 's' : ''}</span>
-      <button class="btn btn-g btn-sm" onclick="openResolve('${upc}')">Resolve</button>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3)">×${count} scan${count > 1 ? 's' : ''}</span>
+      <button class="btn btn-g btn-sm" onclick="openResolve('${upc}')" title="Save as a filament spool">Filament</button>
+      <button class="btn btn-g btn-sm" onclick="openPartEdit(null, { upc: '${upc}' })" title="Save as a printer spare part">Part</button>
       <button class="btn btn-d btn-sm" onclick="dismiss('${upc}')">Dismiss</button>
     </div>`).join('')}</div>`;
 }
